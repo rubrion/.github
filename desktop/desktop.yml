@@ -1,0 +1,170 @@
+name: Desktop (Windows, macOS, Linux)
+
+# Builds the CHANGE_ME_app_name desktop shell (CHANGE_ME_desktop_dir/, Tauri) on each OS and
+# publishes the files under stable names at https://baixar.CHANGE_ME_domain/.
+#
+# Optional secrets:
+#   macOS signing + notarization (without them the .dmg is unsigned and
+#   macOS refuses to open it): APPLE_CERTIFICATE (base64 .p12),
+#   APPLE_CERTIFICATE_PASSWORD, APPLE_SIGNING_IDENTITY, APPLE_ID,
+#   APPLE_PASSWORD (app-specific password), APPLE_TEAM_ID.
+#   Microsoft Store (repository variables, from Partner Center → Product
+#   identity): MSIX_IDENTITY_NAME, MSIX_PUBLISHER (CN=...),
+#   MSIX_PUBLISHER_DISPLAY_NAME. The .msix goes unsigned to the
+#   "CHANGE_ME_crate-windows-loja" artifact; the Store signs it on submission.
+#   Publishing: CLOUDFLARE_R2_TOKEN (R2 "Bucket Item Write" on
+#   CHANGE_ME_bucket). Without it the files stay as workflow artifacts.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'CHANGE_ME_desktop_dir/**'
+      - '.github/workflows/desktop.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            nome: windows
+            args: ''
+          - os: macos-latest
+            nome: macos
+            args: '--target universal-apple-darwin'
+          - os: ubuntu-22.04
+            nome: linux
+            args: ''
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: CHANGE_ME_desktop_dir
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: CHANGE_ME_desktop_dir/package-lock.json
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.nome == 'macos' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: CHANGE_ME_desktop_dir/src-tauri -> target
+
+      - name: Linux libraries
+        if: matrix.nome == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+
+      - run: npm ci
+
+      - name: Unit tests
+        if: matrix.nome == 'linux'
+        working-directory: CHANGE_ME_desktop_dir/src-tauri
+        run: cargo test --locked
+
+      - name: Build
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        shell: bash
+        run: |
+          # unset empty Apple vars, or the bundler tries to sign with nothing
+          for v in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID; do
+            [ -z "${!v}" ] && unset $v
+          done
+          npm run build -- ${{ matrix.args }}
+
+      - name: Collect files under stable names
+        shell: bash
+        run: |
+          mkdir -p ../saida
+          T=src-tauri/target
+          case "${{ matrix.nome }}" in
+            windows)
+              cp $T/release/bundle/nsis/*-setup.exe ../saida/CHANGE_ME_app_name-Windows-instalador.exe
+              cp $T/release/bundle/msi/*.msi        ../saida/CHANGE_ME_app_name-Windows.msi
+              cp $T/release/CHANGE_ME_crate.exe              ../saida/CHANGE_ME_app_name-Windows-portatil.exe ;;
+            macos)
+              cp $T/universal-apple-darwin/release/bundle/dmg/*.dmg ../saida/CHANGE_ME_app_name-macOS.dmg ;;
+            linux)
+              cp $T/release/bundle/appimage/*.AppImage ../saida/CHANGE_ME_app_name-Linux.AppImage
+              cp $T/release/bundle/deb/*.deb           ../saida/CHANGE_ME_app_name-Linux.deb ;;
+          esac
+          ls -la ../saida
+
+      - name: Microsoft Store package (MSIX, unsigned)
+        if: matrix.nome == 'windows'
+        shell: pwsh
+        env:
+          NOME: ${{ vars.MSIX_IDENTITY_NAME || 'CHANGE_ME_identity_placeholder' }}
+          EDITOR: ${{ vars.MSIX_PUBLISHER || 'CN=Rubrion' }}
+          EDITOR_NOME: ${{ vars.MSIX_PUBLISHER_DISPLAY_NAME || 'Rubrion' }}
+        run: |
+          $d = "msix-pacote"
+          New-Item -ItemType Directory -Force "$d/Assets", "../loja" | Out-Null
+          Copy-Item src-tauri/target/release/CHANGE_ME_crate.exe $d/
+          foreach ($a in 'StoreLogo', 'Square44x44Logo', 'Square150x150Logo') { Copy-Item "src-tauri/icons/$a.png" "$d/Assets/" }
+          # the Store wants the last number at 0 and a higher version on every upload
+          $v = "1.0.${{ github.run_number }}.0"
+          (Get-Content msix/AppxManifest.xml -Raw).Replace('__NOME__', $env:NOME).Replace('__EDITOR_NOME__', $env:EDITOR_NOME).Replace('__EDITOR__', $env:EDITOR).Replace('__VERSAO__', $v) |
+            Set-Content "$d/AppxManifest.xml" -Encoding utf8
+          $mk = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\makeappx.exe" | Sort-Object FullName -Descending | Select-Object -First 1
+          & $mk.FullName pack /d $d /p "../loja/CHANGE_ME_app_name-$v.msix" /o
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ("${{ vars.MSIX_IDENTITY_NAME }}" -eq "") { Write-Output "::warning::MSIX built with placeholder identity; set MSIX_* repository variables before submitting to the Store." }
+
+      - uses: actions/upload-artifact@v4
+        if: matrix.nome == 'windows'
+        with:
+          name: CHANGE_ME_crate-windows-loja
+          path: loja/*.msix
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CHANGE_ME_crate-${{ matrix.nome }}
+          path: saida/*
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: saida
+          merge-multiple: true
+
+      - name: Upload to R2 (baixar.CHANGE_ME_domain)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_R2_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: CHANGE_ME_cf_account
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::warning::CLOUDFLARE_R2_TOKEN not set; files are only in the workflow artifacts."
+            exit 0
+          fi
+          for f in saida/*; do
+            n=$(basename "$f")
+            npx --yes wrangler@4 r2 object put "CHANGE_ME_bucket/$n" --file "$f" --remote \
+              --content-disposition "attachment; filename=\"$n\"" --cache-control "no-cache"
+          done

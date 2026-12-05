@@ -1,0 +1,15 @@
+{
+  "name": "CHANGE_ME_desktop_dir",
+  "version": "1.0.0",
+  "description": "CHANGE_ME_app_name para computador (Windows, macOS, Linux): invólucro Tauri de CHANGE_ME_host, que se atualiza a cada deploy do web-client.",
+  "private": true,
+  "scripts": {
+    "tauri": "tauri",
+    "icons": "tauri icon ../CHANGE_ME_mobile_dir/assets/icon-only.png",
+    "dev": "tauri dev",
+    "build": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.0"
+  }
+}

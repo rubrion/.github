@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="pt-BR">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<title>CHANGE_ME_app_name</title>
+		<style>
+			body {
+				display: grid;
+				min-height: 100dvh;
+				margin: 0;
+				place-items: center;
+				padding: env(safe-area-inset-top) 24px env(safe-area-inset-bottom);
+				background: #ffffff;
+				color: #1a1917;
+				font: 15px/1.5 Inter, -apple-system, system-ui, sans-serif;
+				text-align: center;
+			}
+			svg { color: #1a1917; margin-bottom: 20px; }
+			h1 { margin: 0 0 8px; font-size: 26px; font-weight: 300; letter-spacing: -0.03em; }
+			p { margin: 0 0 24px; color: #46443f; }
+			a { display: inline-block; height: 38px; line-height: 38px; padding: 0 16px; border-radius: 10px; background: #1a1917; color: #fff; font-weight: 500; text-decoration: none; }
+			@media (prefers-color-scheme: dark) {
+				body { background: #1a1917; color: #edece8; }
+				svg { color: #f1f0ec; }
+				p { color: #a8a49d; }
+				a { background: #edece8; color: #1a1917; }
+			}
+		</style>
+	</head>
+	<body>
+		<main>
+			<svg width="56" height="56" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path fill="currentColor" d="M69.21 21.16L67.1 19.66L64.45 18.12L62.12 17.01L59.08 15.87L53.93 14.63L51.36 14.31L47.5 14.21L44.75 14.39L41.74 14.84L38.75 15.56L36.29 16.38L31.87 18.36L29.39 19.84L27.27 21.32L25.02 23.17L22.93 25.21L20.92 27.54L19.13 30.02L16.88 33.96L15.48 37.21L14.71 39.51L13.94 42.66L13.47 45.7L13.28 48.45L13.31 51.52L13.52 53.95L14.02 56.97L14.55 59.19L15.56 62.26L16.69 64.95L18.28 67.94L20.05 70.67L22.48 73.68L25 76.22L27.48 78.31L30.15 80.16L32.98 81.77L36.08 83.17L39.44 84.34L42.29 85.05L45.02 85.5L48.08 85.77L51.31 85.77L54.4 85.5L58.08 84.84L60.27 84.26L63.79 83.02L68.31 80.77L72.23 78.15L76.35 74.47L78.28 72.31L80.45 69.42L82.14 66.67L83.47 64.06L84.47 61.65L85.58 58.24L86.29 55.06L86.74 51.47L87.11 52.42L88.09 53.21L86.29 53.19L81.61 53.61L62.47 53.61L61.2 53.45L59.53 52.58L58.69 51.65L58.11 50.54L57.84 49.3L57.92 48.06L58.69 46.31L59.53 45.39L60.62 44.72L62.47 44.35L81.14 44.35L86.59 43.9L89.15 44.01L90.1 44.17L91.95 44.8L93.2 45.57L94.41 46.71L95.05 47.63L95.68 49.09L96 50.83L96 52.26L95.05 58.5L93.62 63.58L91.64 68.44L88.78 73.6L86.32 77.09L83.7 80.19L80.66 83.17L76.72 86.35L72.97 88.78L68.82 90.92L64.85 92.51L59.96 93.91L55.38 94.7L51.52 95.02L47.26 95L43.01 94.57L38.83 93.75L34.15 92.35L30.58 90.9L26.42 88.73L22.85 86.4L19.21 83.47L15.87 80.19L12.78 76.4L9.9 71.96L8.23 68.71L6.67 64.95L5.22 60.06L4.24 54.24L4 50.38L4.13 46.1L4.63 42.05L5.72 37.29L6.94 33.62L9.02 28.96L11.4 24.92L14.71 20.53L17.94 17.12L21.51 14.08L26.24 10.9L30.42 8.76L35.02 7.01L40.55 5.64L45.81 5L49.51 4.95L53.16 5.19L56.81 5.75L60.38 6.59L64.27 7.89L66.7 8.92L70.35 10.8L73.28 12.65L75.24 14.13L76.01 15.13L76.59 16.93L76.4 18.81L75.48 20.45L74 21.61L72.17 22.06L70.93 21.93L69.74 21.48ZM69.21 21.16"/><circle cx="45.41" cy="48.98" r="5.61" fill="#B0654F"/></svg>
+			<h1 id="titulo">Abrindo…</h1>
+			<p id="texto"></p>
+			<a href="#" id="tentar">Tentar de novo</a>
+		</main>
+			<script>
+			// O app abre aqui (local) e segue para o site. Sem internet, fica
+			// esta tela e tenta de novo sozinho a cada 5 s.
+			var SITE = "https://CHANGE_ME_host/";
+			var tentar = document.getElementById("tentar");
+			function semConexao() {
+				document.getElementById("titulo").textContent = "Sem conexão";
+				document.getElementById("texto").textContent = "A CHANGE_ME_app_name precisa de internet. Confira a conexão e tente de novo.";
+				tentar.style.display = "";
+			}
+			function ir() {
+				fetch(SITE + "favicon.ico", { method: "HEAD", cache: "no-store", mode: "no-cors" })
+					.then(function () { location.replace(SITE); })
+					.catch(semConexao);
+			}
+			tentar.style.display = "none";
+			tentar.addEventListener("click", function (e) { e.preventDefault(); ir(); });
+			setInterval(function () { if (tentar.style.display === "") ir(); }, 5000);
+			ir();
+		</script>
+	</body>
+</html>

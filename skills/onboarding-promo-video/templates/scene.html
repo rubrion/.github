@@ -1,0 +1,131 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Scene</title>
+<!--
+  An animated step-by-step explainer, recorded by scripts/record-scene.mjs.
+  Edit only the JSON block below. Each step: a node on the rail, and a card
+  shown under it. In a card's HTML:
+    data-type="text to type"   is typed out when the step starts
+    data-reveal                fades in one after another
+    data-late                  appears after the typing finishes
+  Layout keeps the bottom fifth of the frame clear for the subtitle box.
+-->
+<script id="scene" type="application/json">
+{
+  "lang": "en",
+  "brand": { "background": "#111f4d", "surface": "#182a63", "line": "#2b3f80", "muted": "#9fb3e6", "accent": "#00adef", "ok": "#3ccf8e" },
+  "eyebrow": "FIRST ACCESS",
+  "title": "How you get in",
+  "steps": [
+    { "id": "stepInvite", "icon": "shield", "title": "Email enabled", "sub": "by your administrator",
+      "card": "<div class='label'>ADMIN · ACCESS</div><div class='title'>Enabled emails</div><div class='row' data-reveal><span>you@company.com</span><span class='pill'>Enabled</span></div>" },
+    { "id": "stepFirst", "icon": "login", "title": "“First access”", "sub": "enter your email",
+      "card": "<div class='title'>Sign in</div><div class='label'>EMAIL</div><div class='field focus'><span data-type='you@company.com'></span><span class='caret'></span></div><div class='link' data-late>First access? Create your password →</div>" },
+    { "id": "stepCode", "icon": "mail", "title": "Code by email", "sub": "six digits",
+      "card": "<div class='title'>Your access code</div><div class='digits'><b data-reveal>4</b><b data-reveal>8</b><b data-reveal>2</b><b data-reveal>9</b><b data-reveal>1</b><b data-reveal>6</b></div>" },
+    { "id": "stepPassword", "icon": "lock", "title": "Create a password", "sub": "and you're in",
+      "card": "<div class='title'>Create your password</div><div class='field focus'><span data-type='••••••••••'></span><span class='caret'></span></div><div class='btn'>Save password</div><div class='done' data-late>✓ All set: you're in.</div>" }
+  ]
+}
+</script>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; color: #fff; font-family: "Inter", system-ui, sans-serif;
+    background: var(--bg); }
+  .wrap { position: absolute; inset: 0 0 20% 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4vh; }
+  .eyebrow { color: var(--accent); font-weight: 600; letter-spacing: .22em; font-size: clamp(11px, 1.1vw, 16px); text-align: center; }
+  h1 { font-weight: 600; font-size: clamp(24px, 3vw, 44px); margin-top: 1vh; text-align: center; padding: 0 4vw; }
+  .steps { position: relative; display: grid; grid-template-columns: repeat(var(--n), 1fr); width: min(1120px, 92vw); }
+  .rail, .fill { position: absolute; top: 34px; height: 3px; border-radius: 2px; left: calc(100% / var(--n) / 2); }
+  .rail { right: calc(100% / var(--n) / 2); background: var(--line); }
+  .fill { width: 0; background: var(--accent); transition: width .9s cubic-bezier(.22,.8,.24,1); }
+  .step { position: relative; text-align: center; opacity: .45; transition: opacity .5s; padding: 0 6px; }
+  .step.on, .step.past { opacity: 1; }
+  .dot { width: 70px; height: 70px; margin: 0 auto; border-radius: 50%; background: var(--surface); border: 3px solid var(--line);
+    display: grid; place-items: center; transition: all .5s cubic-bezier(.22,.8,.24,1); }
+  .dot svg { width: 30px; height: 30px; stroke: var(--muted); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .step.on .dot { border-color: var(--accent); transform: scale(1.12); box-shadow: 0 0 0 10px color-mix(in srgb, var(--accent) 15%, transparent); }
+  .step.on .dot svg { stroke: #fff; }
+  .step.past .dot { border-color: var(--ok); }
+  .step.past .dot svg { stroke: var(--ok); }
+  .step h3 { font-size: clamp(13px, 1.25vw, 19px); font-weight: 600; margin-top: 16px; }
+  .step p { font-size: clamp(11px, 1vw, 15px); color: var(--muted); margin-top: 4px; }
+  .stage { position: relative; width: min(460px, 86vw); height: 260px; }
+  .card { position: absolute; inset: auto 0; top: 0; background: #fff; color: #18213d; border-radius: 14px; padding: 24px 26px;
+    box-shadow: 0 30px 60px rgba(0,0,0,.35); opacity: 0; transform: translateY(24px); transition: opacity .5s, transform .6s cubic-bezier(.22,.8,.24,1); }
+  .card.on { opacity: 1; transform: none; }
+  .card:not(.on) { transition: opacity .2s, transform .2s; }   /* the outgoing card clears before the next lands */
+  .card .label { font-size: 12px; color: #66708c; font-weight: 600; letter-spacing: .04em; margin-top: 8px; }
+  .card .title { font-size: 18px; font-weight: 600; margin-bottom: 12px; }
+  .row { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; border: 1px solid var(--accent);
+    border-radius: 9px; margin-top: 8px; font-size: 15px; background: color-mix(in srgb, var(--accent) 7%, #fff); }
+  .pill { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 99px; background: #e6f8ef; color: #148a55; }
+  .field { border: 1.5px solid #cfd5e4; border-radius: 9px; padding: 12px 14px; font-size: 16px; min-height: 46px; margin-top: 6px; }
+  .field.focus { border-color: var(--accent); }
+  .caret { display: inline-block; width: 2px; height: 18px; background: #18213d; vertical-align: -3px; animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .link { margin-top: 14px; font-size: 15px; color: #0b72c4; font-weight: 600; }
+  .btn { margin-top: 14px; background: #18213d; color: #fff; text-align: center; font-weight: 600; border-radius: 9px; padding: 12px; font-size: 15px; }
+  .done { margin-top: 14px; color: #148a55; font-weight: 600; }
+  .digits { display: flex; gap: 8px; justify-content: center; }
+  .digits b { width: 48px; height: 60px; border-radius: 10px; background: #f1f4fa; border: 1.5px solid #dde3ef; display: grid; place-items: center; font-size: 28px; }
+  [data-reveal], [data-late] { opacity: 0; transform: translateY(8px); transition: opacity .4s, transform .4s; }
+  .shown { opacity: 1 !important; transform: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div><div class="eyebrow" id="eyebrow"></div><h1 id="title"></h1></div>
+  <div class="steps" id="steps"><div class="rail"></div><div class="fill" id="fill"></div></div>
+  <div class="stage" id="stage"></div>
+</div>
+<script>
+  const ICONS = {
+    shield: '<path d="M12 3l7 3v6c0 4.5-3 7.6-7 9-4-1.4-7-4.5-7-9V6z"/><path d="M8.8 12.2l2.2 2.2 4.4-4.6"/>',
+    login: '<path d="M14 3h5a1 1 0 011 1v16a1 1 0 01-1 1h-5"/><path d="M4 12h11M11 8l4 4-4 4"/>',
+    mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/>',
+    lock: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 018 0v3"/>',
+    chart: '<path d="M4 20V4M4 20h16"/><path d="M7 15l4-4 3 3 5-6"/>',
+    check: '<circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.7 2.7L16.2 9.5"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
+    download: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+    spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>',
+  };
+  const cfg = JSON.parse(document.getElementById("scene").textContent);
+  document.documentElement.lang = cfg.lang || "en";
+  for (const [k, v] of Object.entries({ bg: cfg.brand.background, surface: cfg.brand.surface, line: cfg.brand.line,
+    muted: cfg.brand.muted, accent: cfg.brand.accent, ok: cfg.brand.ok })) document.documentElement.style.setProperty("--" + k, v);
+  document.documentElement.style.setProperty("--n", cfg.steps.length);
+  document.getElementById("eyebrow").textContent = cfg.eyebrow || "";
+  document.getElementById("title").textContent = cfg.title || "";
+  const steps = document.getElementById("steps"), stage = document.getElementById("stage");
+  cfg.steps.forEach((s, i) => {
+    steps.insertAdjacentHTML("beforeend", `<div class="step" id="s${i}"><div class="dot"><svg viewBox="0 0 24 24">${ICONS[s.icon] || ICONS.check}</svg></div><h3></h3><p></p></div>`);
+    steps.lastElementChild.querySelector("h3").textContent = s.title;
+    steps.lastElementChild.querySelector("p").textContent = s.sub || "";
+    stage.insertAdjacentHTML("beforeend", `<div class="card" id="c${i}">${s.card || ""}</div>`);
+  });
+  window.STEPS = cfg.steps.map((s) => s.id);
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  window.go = async (n) => {   // n: 0-based step
+    cfg.steps.forEach((_, i) => {
+      document.getElementById("s" + i).className = "step" + (i < n ? " past" : i === n ? " on" : "");
+      document.getElementById("c" + i).classList.toggle("on", i === n);
+    });
+    const fill = document.getElementById("fill");
+    fill.style.width = `calc((100% - 100% / ${cfg.steps.length}) * ${n / Math.max(1, cfg.steps.length - 1)})`;
+    const card = document.getElementById("c" + n);
+    await wait(500);
+    for (const el of card.querySelectorAll("[data-reveal]")) { el.classList.add("shown"); await wait(160); }
+    for (const el of card.querySelectorAll("[data-type]")) {
+      for (const ch of el.dataset.type) { el.textContent += ch; await wait(55); }
+      await wait(300);
+    }
+    for (const el of card.querySelectorAll("[data-late]")) { el.classList.add("shown"); await wait(400); }
+  };
+</script>
+</body>
+</html>

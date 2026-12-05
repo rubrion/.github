@@ -1,0 +1,26 @@
+{
+ "renato": {
+  "voice_id": "U9M8vn5UNn2nhPX9vRPE",
+  "lang": "pt",
+  "model": "eleven_v4",
+  "speed": 1.05,
+  "stability": 0.45,
+  "similarity": 0.8,
+  "style": 0.3,
+  "description": "Warm and melodic, Brazilian, male",
+  "use_for": "onboarding, B2B, friendly product tours in Portuguese",
+  "sample": "voices/renato.mp3"
+ },
+ "james": {
+  "voice_id": "qxTFXDYbGcR8GaHSjczg",
+  "lang": "en",
+  "model": "eleven_v4",
+  "speed": 1.05,
+  "stability": 0.45,
+  "similarity": 0.8,
+  "style": 0.3,
+  "description": "Calm, comforting and gentle, British, male",
+  "use_for": "onboarding, B2B, calm product tours in English",
+  "sample": "voices/james.mp3"
+ }
+}

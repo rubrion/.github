@@ -1,6 +1,6 @@
 ---
 name: play-console-listing
-description: Generate every answer Google Play Console asks for when registering and publishing an Android app (create app, App content declarations, data safety, content rating, app access/reviewer login, store settings, store listing text and graphics in each language, testing and release), derived from the app's own code, as a copy-paste file `mobile/store/play-console.md` plus a check of the store graphics. Use when asked to "fill the Play Console", "prepare the Google Play listing", "what do I put in data safety / app access / content rating", "store listing text", or when a Capacitor/Android app is about to be submitted. Pairs with the rubrion/.github `templates/capacitor-store-app` pipeline.
+description: Generate every answer Google Play Console asks for when registering and publishing an Android app (create app, App content declarations, data safety, content rating, app access/reviewer login, store settings, store listing text and graphics in each language, testing and release), derived from the app's own code, as a copy-paste file `mobile/store/play-console.md` plus a check of the store graphics. Use when asked to "fill the Play Console", "prepare the Google Play listing", "what do I put in data safety / app access / content rating", "store listing text", or when a Capacitor/Android app is about to be submitted. Pairs with the rubrion/.github `mobile` pipeline.
 ---
 
 # Play Console answers from the code

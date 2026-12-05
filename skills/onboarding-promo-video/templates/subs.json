@@ -1,0 +1,9 @@
+{
+  "stepInvite": { "en": "First things first: no sign-up needed. Your administrator has already enabled your email.", "pt": "Antes de tudo: você não precisa se cadastrar. O administrador já liberou o seu e-mail." },
+  "stepFirst": { "en": "On your first visit, click “First access” and enter your email.", "pt": "No primeiro acesso, clique em “Primeiro acesso” e informe o seu e-mail." },
+  "stepCode": { "en": "A six-digit code arrives in your inbox, to confirm it's you.", "pt": "Chega um código de seis dígitos no seu e-mail, pra confirmar que é você." },
+  "stepPassword": { "en": "With the code, you create your password. That's it.", "pt": "Com o código, você cria a sua senha. Pronto." },
+  "join": { "en": "Now, in practice. This is the sign-in page.", "pt": "Agora, na prática. Esta é a tela de entrada." },
+  "home": { "en": "Here's your dashboard.", "pt": "Este é o seu painel." },
+  "end": { "en": "That's it. Enjoy!", "pt": "É isso. Bom uso!" }
+}

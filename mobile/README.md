@@ -1,5 +1,8 @@
 # Capacitor store-app pipeline (Codemagic)
 
+Part of the [Rubrion app standard](../webapp/): the mobile app is a thin shell
+over the production web app.
+
 A copy-paste **template** for shipping a Capacitor app to Google Play (Android
 AAB) and TestFlight (iOS IPA) from Codemagic.
 

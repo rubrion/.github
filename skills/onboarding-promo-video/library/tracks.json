@@ -1,0 +1,66 @@
+{
+  "corporate-sample": {
+    "file": "tracks/corporate-sample.mp3",
+    "seconds": 39.2,
+    "mood": "corporate",
+    "tags": "sample,short",
+    "description": "39 s sample of the built-in 'corporate' style (listen only; a full track is composed on first use)",
+    "source": "8a09df0f3dcf-1795230346.mp3"
+  },
+  "calm-sample": {
+    "file": "tracks/calm-sample.mp3",
+    "seconds": 39.2,
+    "mood": "calm",
+    "tags": "sample,short",
+    "description": "39 s sample of the built-in 'calm' style (listen only; a full track is composed on first use)",
+    "source": "397012e37c2f-1795230354.mp3"
+  },
+  "upbeat-sample": {
+    "file": "tracks/upbeat-sample.mp3",
+    "seconds": 39.2,
+    "mood": "upbeat",
+    "tags": "sample,short",
+    "description": "39 s sample of the built-in 'upbeat' style (listen only; a full track is composed on first use)",
+    "source": "abb7adc6e46f-1795230362.mp3"
+  },
+  "cinematic-sample": {
+    "file": "tracks/cinematic-sample.mp3",
+    "seconds": 39.2,
+    "mood": "cinematic",
+    "tags": "sample,short",
+    "description": "39 s sample of the built-in 'cinematic' style (listen only; a full track is composed on first use)",
+    "source": "59a0c01c1b2e-1795230370.mp3"
+  },
+  "tech-sample": {
+    "file": "tracks/tech-sample.mp3",
+    "seconds": 39.2,
+    "mood": "tech",
+    "tags": "sample,short",
+    "description": "39 s sample of the built-in 'tech' style (listen only; a full track is composed on first use)",
+    "source": "b7319ad63e5f-1795230378.mp3"
+  },
+  "upbeat": {
+    "file": "tracks/upbeat.mp3",
+    "seconds": 210.0,
+    "mood": "upbeat",
+    "tags": "warm,modern,small-business,onboarding",
+    "description": "style upbeat",
+    "prompt": "Bright, upbeat modern pop-electronic background music for an app promo. Punchy but light drums, clean guitar and synth plucks, positive and energetic, steady groove that stays under a voice-over. No drops. Instrumental, no vocals."
+  },
+  "upbeat-long": {
+    "file": "tracks/upbeat-long.mp3",
+    "seconds": 410.0,
+    "mood": "upbeat",
+    "tags": "warm,modern,small-business,onboarding,long",
+    "description": "style upbeat",
+    "prompt": "Bright, upbeat modern pop-electronic background music for an app promo. Punchy but light drums, clean guitar and synth plucks, positive and energetic, steady groove that stays under a voice-over. No drops. Instrumental, no vocals."
+  },
+  "calm-long": {
+    "file": "tracks/calm-long.mp3",
+    "seconds": 240.0,
+    "mood": "calm",
+    "tags": "calm,institutional,onboarding,long",
+    "description": "style calm",
+    "prompt": "Calm, airy ambient background music for a product walkthrough. Soft felt piano, warm pads, subtle textures, slow tempo, peaceful and reassuring, very unobtrusive under a voice-over. Even dynamics. Instrumental, no vocals."
+  }
+}

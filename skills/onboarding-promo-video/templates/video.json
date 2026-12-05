@@ -1,0 +1,108 @@
+{
+  "name": "acme-onboarding",
+  "baseUrl": "https://app.example.com",
+  "format": "desktop",
+  "formats": [
+    "desktop"
+  ],
+  "lang": "en",
+  "locale": "en-US",
+  "timezone": "UTC",
+  "maxSeconds": 180,
+  "maxSpeed": 6,
+  "brand": {
+    "background": "0x111f4d",
+    "text": "white",
+    "muted": "0x9fb3e6"
+  },
+  "font": {
+    "bold": "/usr/share/fonts/opentype/inter/Inter-SemiBold.otf",
+    "regular": "/usr/share/fonts/opentype/inter/Inter-Regular.otf",
+    "ass": "Inter SemiBold"
+  },
+  "titleTake": "splash",
+  "titleSeconds": 4.6,
+  "endSeconds": 3.5,
+  "titleCard": [
+    {
+      "text": "ACME",
+      "size": 30,
+      "color": "muted",
+      "y": 0.36
+    },
+    {
+      "text": "Acme Analytics",
+      "size": 84,
+      "y": 0.46
+    },
+    {
+      "text": "Getting started",
+      "size": 44,
+      "weight": "regular",
+      "y": 0.56
+    }
+  ],
+  "endCard": [
+    {
+      "text": "app.example.com",
+      "size": 56,
+      "y": 0.45
+    },
+    {
+      "text": "Questions or new access: talk to your team's administrator",
+      "size": 28,
+      "weight": "regular",
+      "color": "muted",
+      "y": 0.53
+    }
+  ],
+  "sequence": [
+    [
+      "scene",
+      null
+    ],
+    [
+      "signup",
+      null
+    ],
+    [
+      "tour",
+      null
+    ]
+  ],
+  "noSpeed": [
+    "stepInvite",
+    "stepFirst",
+    "stepCode",
+    "stepPassword"
+  ],
+  "cap": {
+    "admin": "until:signout"
+  },
+  "narrationLangs": [
+    "en"
+  ],
+  "voice": {
+    "voices": {
+      "pt": "renato",
+      "en": "james"
+    }
+  },
+  "music": {
+    "track": "corporate",
+    "volume": 0.15,
+    "duck": 6,
+    "enabled": true
+  },
+  "loudness": -16,
+  "mirror": {
+    "port": 4399,
+    "domains": [
+      "example.com"
+    ],
+    "hosts": [
+      "app.example.com"
+    ]
+  },
+  "userAgentSuffix": null
+}

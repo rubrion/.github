@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pacote da Microsoft Store. __NOME__, __EDITOR__, __EDITOR_NOME__ e
+     __VERSAO__ são trocados no workflow desktop.yml pelos valores da
+     "Identidade do produto" no Partner Center. -->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap desktop rescap">
+  <Identity Name="__NOME__" Publisher="__EDITOR__" Version="__VERSAO__" ProcessorArchitecture="x64" />
+  <Properties>
+    <DisplayName>CHANGE_ME_app_name</DisplayName>
+    <PublisherDisplayName>__EDITOR_NOME__</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+  </Properties>
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+  <Resources>
+    <Resource Language="pt-BR" />
+  </Resources>
+  <Applications>
+    <Application Id="CHANGE_ME_app_name" Executable="CHANGE_ME_crate.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="CHANGE_ME_app_name"
+        Description="CHANGE_ME_short_description"
+        BackgroundColor="transparent"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png" />
+      <Extensions>
+        <!-- abre com o computador; a pessoa desliga em Configurações → Apps → Inicialização -->
+        <desktop:Extension Category="windows.startupTask">
+          <desktop:StartupTask TaskId="CHANGE_ME_app_nameAoIniciar" Enabled="true" DisplayName="CHANGE_ME_app_name" />
+        </desktop:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

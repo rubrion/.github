@@ -17,12 +17,19 @@ The Android/iOS store build + publish runs in **Codemagic** (`codemagic.yaml` at
 the repo root), which GitHub's template picker doesn't cover. Start a new native
 app from:
 
-- **Capacitor:** [`templates/capacitor-store-app/`](../templates/capacitor-store-app/)
+- **Capacitor:** [`mobile/`](../mobile/)
   — copy its `codemagic.yaml`, replace the `CHANGE_ME_*`, follow its README.
 - **Flutter:** copy `rubrion/avilink-monorepo/codemagic.yaml` (the live reference).
 
 Both publish to a branch-derived Play track and pair with the **Mobile release**
 versioning template above.
+
+## Desktop apps (Windows, macOS, Linux)
+
+For the desktop version of a web app (a Tauri window loading the production
+site, with installers on `baixar.<domain>` and an MSIX for the Microsoft Store),
+start from [`desktop/`](../desktop/):
+copy `app/` and `desktop.yml`, replace the `CHANGE_ME_*`, follow its README.
 
 ---
 

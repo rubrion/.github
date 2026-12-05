@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "O site remoto não recebe nenhuma permissão nativa; só a página local de abertura.",
+  "windows": ["main"],
+  "permissions": ["core:default"]
+}

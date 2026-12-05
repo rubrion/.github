@@ -1,0 +1,33 @@
+# Org skills (Claude Code)
+
+Shared skills for Rubrion app work. Install them by symlinking into
+`~/.claude/skills/`, so a `git pull` here updates every machine:
+
+```bash
+R=~/rubrion/dot-github/skills   # this folder, wherever the repo is cloned
+ln -sfn $R/play-console-listing                          ~/.claude/skills/play-console-listing
+ln -sfn $R/onboarding-promo-video                        ~/.claude/skills/onboarding-promo-video
+ln -sfn $R/onboarding-promo-video/skills/onboarding-video ~/.claude/skills/onboarding-video
+ln -sfn $R/onboarding-promo-video/skills/promo-video      ~/.claude/skills/promo-video
+```
+
+The video skills call their engine at `~/.claude/skills/onboarding-promo-video/`,
+so that third link is required.
+
+| Skill | Use it for |
+|---|---|
+| `play-console-listing` | Every Google Play Console answer (data safety, app access, content rating, listing text, release), derived from the app's code. Pairs with [`../mobile/`](../mobile/). |
+| `onboarding-video` | Narrated walkthrough or how-to of a web / mobile-web app, recorded from the real app with Playwright (ElevenLabs narration, music, subtitles, desktop and mobile). |
+| `promo-video` | 30–45 s ad or reel of an app, cut from takes of the real app. |
+
+Video skills need `ffmpeg` (libass, x11grab), `Xvfb`, Python 3 with `numpy`,
+Node 20+, the Inter font, Chromium for Playwright (`cd
+onboarding-promo-video/scripts && npm install && npx playwright-core install
+chromium`) and an ElevenLabs key in `ELEVENLABS_API_KEY` or a file named by
+`ELEVENLABS_KEY_FILE`. Outputs go to `~/Videos/<app>-onboarding/`. Engine
+details: `onboarding-promo-video/ENGINE.md`.
+
+Other Rubrion skills live next to their tools: `rubrion-proposal`,
+`rubrion-board-scope`, `rubrion-board-snapshot` in
+[rubrion/delivery](https://github.com/rubrion/delivery) `skills/`, and
+`infisical-secrets` in rubrion/infra `skills/`.

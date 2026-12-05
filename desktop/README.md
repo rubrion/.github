@@ -74,10 +74,14 @@ menu, offline page and installer language if the app targets another one.
 4. Brand the offline page (`www/index.html`): logo SVG, colors, copy.
 5. Web client: add the marker check (hide Google sign-in inside the shell) and a
    `manifest.webmanifest`, so browsers can also offer "Install app".
-6. Downloads bucket: create the R2 bucket, attach the custom domain
-   `baixar.<domain>`, and add the repo secret `CLOUDFLARE_R2_TOKEN` (R2
-   "Object Read & Write" on that bucket only). Keep a copy in Infisical
-   (`infra` · `prod` · `/<app>/`).
+6. Downloads bucket: create the R2 bucket and attach the custom domain
+   `baixar.<domain>`. Create an **account API token** with only *Workers R2
+   Storage Bucket Item Read* + *Write*, scoped to that bucket. Repo secrets:
+   `R2_ACCESS_KEY_ID` = the token id, `R2_SECRET_ACCESS_KEY` = sha256 of the
+   token value (`printf '%s' "$TOKEN" | sha256sum`). The workflow uploads over
+   the S3 API with `aws s3 cp`: wrangler's `r2 object put` uses the REST API,
+   which only accepts account-wide R2 write. Keep copies in Infisical
+   (`infra` · `prod` · `/<app>-desktop`).
 7. Download page on the landing site: detect the OS and suggest **one** file
    (Windows → installer), list the rest, and explain the SmartScreen / Gatekeeper
    steps plus how to turn off "open at startup".

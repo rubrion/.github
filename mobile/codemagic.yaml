@@ -15,12 +15,14 @@
 # reads that name and sets the build number to the store's latest + 1.
 #
 # Credentials:
-#   - Android keystore `rubrion-release` + the App Store Connect API key
-#     integration: team-level in Codemagic, shared across the org's apps.
-#   - Per-app env group CHANGE_ME_env_group with one secure variable:
+#   - Android keystore `rubrion-release`: team-level in Codemagic, shared.
+#   - Per-app env group CHANGE_ME_env_group, secure variables:
 #       GCLOUD_SERVICE_ACCOUNT_CREDENTIALS  the Play service-account JSON (whole
 #                                           file), with access to CHANGE_ME_app_id
 #                                           in Play Console.
+#       APP_STORE_CONNECT_ISSUER_ID, APP_STORE_CONNECT_KEY_IDENTIFIER,
+#       APP_STORE_CONNECT_PRIVATE_KEY, CERTIFICATE_PRIVATE_KEY   (iOS; set by
+#                                           store-secrets/, see ios-appstore)
 #   - Play track follows the branch in the publish step: `production` branch ->
 #     production track, every other branch -> internal.
 #
@@ -126,13 +128,21 @@ workflows:
           success: true
           failure: true
 
+  # iOS: signed IPA to TestFlight. Submitting for App Store review is done by
+  # hand in App Store Connect (listing, screenshots, privacy, review notes).
+  #
+  # Everything it needs comes from the env group, set by rubrion/.github
+  # store-secrets (never by hand): APP_STORE_CONNECT_ISSUER_ID,
+  # APP_STORE_CONNECT_KEY_IDENTIFIER, APP_STORE_CONNECT_PRIVATE_KEY (the App
+  # Store Connect API key) and CERTIFICATE_PRIVATE_KEY (ONE per Apple account,
+  # reused by every app: a new one per app would mint a new distribution
+  # certificate each time and hit Apple's limit). The bundle id is registered
+  # by store-secrets too; the App Store Connect app record is the one manual
+  # step (Apple's API cannot create apps).
   ios-appstore:
     name: CHANGE_ME_app_name · iOS · TestFlight (IPA)
-    max_build_duration: 45
+    max_build_duration: 60
     instance_type: mac_mini_m2
-
-    integrations:
-      app_store_connect: CHANGE_ME_asc_integration # shared ASC API key integration
 
     environment:
       node: 22
@@ -143,6 +153,7 @@ workflows:
         BUNDLE_ID: CHANGE_ME_app_id
         XCODE_PROJECT: ios/App/App.xcodeproj
         XCODE_SCHEME: App
+        INFO_PLIST: ios/App/App/Info.plist
 
     working_directory: CHANGE_ME_app_dir
 
@@ -152,6 +163,28 @@ workflows:
 
       - name: Sync Capacitor
         script: npx cap sync ios
+
+      # Fails in seconds, with the reason, what would otherwise fail after a
+      # 15-minute build, at upload, or in review.
+      - name: Preflight
+        script: |
+          bad=0
+          for v in APP_STORE_CONNECT_ISSUER_ID APP_STORE_CONNECT_KEY_IDENTIFIER APP_STORE_CONNECT_PRIVATE_KEY CERTIFICATE_PRIVATE_KEY; do
+            [ -n "${!v}" ] || { echo "✗ $v missing from the env group: run store-secrets apply"; bad=1; }
+          done
+          pl() { /usr/libexec/PlistBuddy -c "Print :$1" "$INFO_PLIST" 2>/dev/null; }
+          # a web shell gets <input type=file> (camera, photos) and maybe the
+          # microphone: without these texts iOS kills the app when they're used
+          for k in NSCameraUsageDescription NSPhotoLibraryUsageDescription NSMicrophoneUsageDescription; do
+            [ -n "$(pl $k)" ] || { echo "✗ $k missing in Info.plist"; bad=1; }
+          done
+          # without it every TestFlight build waits for an export-compliance answer
+          [ -n "$(pl ITSAppUsesNonExemptEncryption)" ] || { echo "✗ ITSAppUsesNonExemptEncryption missing in Info.plist (false for HTTPS-only apps)"; bad=1; }
+          if pl UIRequiredDeviceCapabilities | grep -q armv7; then echo "✗ UIRequiredDeviceCapabilities has armv7: use arm64"; bad=1; fi
+          [ "$(pl CFBundleShortVersionString)" = '$(MARKETING_VERSION)' ] || { echo "✗ CFBundleShortVersionString must be \$(MARKETING_VERSION)"; bad=1; }
+          [ "$(pl CFBundleVersion)" = '$(CURRENT_PROJECT_VERSION)' ] || { echo "✗ CFBundleVersion must be \$(CURRENT_PROJECT_VERSION)"; bad=1; }
+          [ $bad = 0 ] && echo "✓ preflight"
+          exit $bad
 
       - name: Set up iOS code signing
         script: |
@@ -164,13 +197,29 @@ workflows:
 
       - name: Set version
         script: |
+          # Build number = highest build App Store Connect has + 1 (Codemagic's
+          # counter if none yet); VERSION_NAME = package.json (release engine).
           LATEST=$(app-store-connect builds list --bundle-id-identifier "$BUNDLE_ID" --json 2>/dev/null \
             | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const v=JSON.parse(s).map(b=>+b.attributes.version).filter(n=>n>0);console.log(v.length?Math.max(...v):"")}catch{console.log("")}})')
           BUILD=$([ -n "$LATEST" ] && echo $((LATEST + 1)) || echo "$BUILD_NUMBER")
           VERSION_NAME=$(node -p "require('./package.json').version")
           echo "BUILD=$BUILD" >> "$CM_ENV"
           echo "VERSION_NAME=$VERSION_NAME" >> "$CM_ENV"
-          echo "$VERSION_NAME ($BUILD)"
+          echo "CHANGE_ME_app_name $VERSION_NAME ($BUILD)"
+
+      - name: Release notes
+        script: |
+          # store/whatsnew/<locale>.txt -> release_notes.json, which Codemagic
+          # sends to TestFlight as "What to test".
+          [ -d store/whatsnew ] || { echo "no store/whatsnew"; exit 0; }
+          node -e '
+            const fs = require("fs");
+            const notes = fs.readdirSync("store/whatsnew").filter((f) => f.endsWith(".txt"))
+              .map((f) => ({ language: f.slice(0, -4), text: fs.readFileSync("store/whatsnew/" + f, "utf8").trim().slice(0, 4000) }));
+            const out = JSON.stringify(notes, null, 2);
+            fs.writeFileSync(process.env.CM_BUILD_DIR + "/release_notes.json", out);
+            console.log(out);
+          '
 
       - name: Build signed IPA
         script: |
@@ -185,7 +234,9 @@ workflows:
 
     publishing:
       app_store_connect:
-        auth: integration
+        api_key: $APP_STORE_CONNECT_PRIVATE_KEY
+        key_id: $APP_STORE_CONNECT_KEY_IDENTIFIER
+        issuer_id: $APP_STORE_CONNECT_ISSUER_ID
         submit_to_testflight: true
       email:
         recipients:

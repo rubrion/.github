@@ -24,11 +24,13 @@ config — when the canonical pipeline changes, re-sync this file.
      `working_directory`.
    - `CHANGE_ME_env_group` — the per-app Codemagic env group.
    - `CHANGE_ME_app_name` — display name in the workflow titles.
-   - `CHANGE_ME_asc_integration` — the App Store Connect API key integration.
 3. In Codemagic, create the env group with the secure variable
    `GCLOUD_SERVICE_ACCOUNT_CREDENTIALS` (the Play service-account JSON, with access
-   to the app in Play Console). The `rubrion-release` keystore + the ASC
-   integration are team-level (shared).
+   to the app in Play Console). The `rubrion-release` keystore is team-level
+   (shared).
+4. iOS: follow [iOS, once per app](#ios-once-per-app) below. The Apple
+   credentials go into the same env group through
+   [`store-secrets/`](../store-secrets/), never by hand.
 
 ## Track follows the branch
 
@@ -61,3 +63,53 @@ latest + 1.
 - Organization developer accounts are **exempt** from the closed-testing gate,
   but the **first** production release may need to be created manually as a draft;
   after that the scripted `completed` releases work.
+
+## iOS, once per app
+
+The `ios-appstore` workflow signs with the App Store Connect API key and
+`CERTIFICATE_PRIVATE_KEY` from the env group (no Codemagic UI integration, no
+certificates uploaded by hand) and uploads to TestFlight. A **Preflight** step
+stops the build in seconds when one of the problems below is present.
+
+1. **Native project.** `npm i @capacitor/ios@<same version as @capacitor/core>`,
+   `npx cap add ios`, `npx capacitor-assets generate --ios`. Keep every
+   `@capacitor/*` package on the same version (`cap sync` pins
+   `capacitor-swift-pm` to `@capacitor/ios`).
+2. **Info.plist** (`ios/App/App/Info.plist`), all checked by Preflight:
+   - `NSCameraUsageDescription`, `NSPhotoLibraryUsageDescription`,
+     `NSMicrophoneUsageDescription`, in the app's language. A web shell gets
+     `<input type=file>` (camera, photos) and maybe `getUserMedia`; without
+     the texts iOS kills the app the moment the reviewer taps "attach".
+   - `ITSAppUsesNonExemptEncryption` = `false` (HTTPS only), or every
+     TestFlight build waits on an export-compliance question.
+   - `UIRequiredDeviceCapabilities` = `arm64` (the Capacitor template still
+     says `armv7`).
+   - `CFBundleShortVersionString` = `$(MARKETING_VERSION)`, `CFBundleVersion` =
+     `$(CURRENT_PROJECT_VERSION)` (template default; the build sets both).
+   - `CFBundleDevelopmentRegion` = the app's language.
+3. **Secrets.** One command, see [`store-secrets/`](../store-secrets/): it
+   registers the bundle id with Apple and fills the env group. The Apple
+   account's `CERTIFICATE_PRIVATE_KEY` is **one per Apple account** (Infisical
+   `infra · prod · /apple`): reuse it for every app, never generate a second.
+4. **App Store Connect app record**, the one manual step (Apple's API cannot
+   create apps): https://appstoreconnect.apple.com/apps → **+** → New App,
+   with the bundle id from step 3.
+5. Start `ios-appstore` in Codemagic → the build lands in TestFlight.
+
+### Before the first App Store review
+
+- **4.2 Minimum functionality** is the usual rejection for a shell over a
+  website. Show app-like behaviour (offline screen, microphone, attachments,
+  native share or notifications) and say in the review notes what the app is
+  for and who uses it.
+- **3.1.1 In-app purchase**: no digital purchases inside the app. The shell
+  adds a marker to the user agent; the web client hides plans and checkout for
+  it and the API refuses them (same as Google Play). People who pay on the web
+  can sign in normally (3.1.3(b)).
+- **5.1.1(v) Account deletion** inside the app, if the app can create accounts.
+- **4.8 Sign in with Apple**: only required when the app offers another
+  third-party sign-in. Google sign-in is hidden inside the shell (Google blocks
+  OAuth in web views), so it usually is not.
+- **App Review Information**: a demo account and a way past any e-mail/SMS
+  code, as for Google Play.
+- **App Privacy** questionnaire: the same data as Play's Data safety.

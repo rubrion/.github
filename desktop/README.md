@@ -45,7 +45,7 @@ the desktop folder, and publishes stable names to an R2 bucket behind
 | Platform | Without signing | Cheapest fix |
 |---|---|---|
 | Windows (direct download) | SmartScreen "Windows protected your PC" → *More info → Run anyway* | **Microsoft Store (free).** Developer account is free for individuals; the Store re-signs the MSIX, so Store installs show no warning. Direct downloads still warn. Alternatives: Azure Artifact Signing, US$9.99/month, but identity validation only for orgs in US/Canada/EU/UK (a Brazilian CNPJ does not qualify); OV certificate ~US$200–400/year, and since 2024 even EV certificates build SmartScreen reputation over downloads instead of skipping it on day one |
-| macOS | Gatekeeper refuses the `.dmg` (user must go to Privacy & Security → *Open Anyway*) | Apple Developer Program, US$99/year: Developer ID certificate + notarization, through the `APPLE_*` secrets below |
+| macOS | Gatekeeper refuses the `.dmg` (user must go to Privacy & Security → *Open Anyway*) | Apple Developer Program, US$99/year: Developer ID certificate + notarization (App Store Connect API key), all set by [`store-secrets/`](../store-secrets/) |
 | Linux | nothing | — |
 
 ## Use it
@@ -106,9 +106,13 @@ menu, offline page and installer language if the app targets another one.
 ### macOS signing (optional)
 
 Repo secrets `APPLE_CERTIFICATE` (base64 `.p12` of a *Developer ID Application*
-certificate), `APPLE_CERTIFICATE_PASSWORD`, `APPLE_SIGNING_IDENTITY`,
-`APPLE_ID`, `APPLE_PASSWORD` (app-specific password), `APPLE_TEAM_ID`. The
-workflow unsets empty ones, so it builds unsigned until they exist.
+certificate, not the Apple Distribution one), `APPLE_CERTIFICATE_PASSWORD`,
+`APPLE_SIGNING_IDENTITY`, and for notarization the App Store Connect API key:
+`APPLE_API_ISSUER`, `APPLE_API_KEY`, `APPLE_API_KEY_P8` (fallback: `APPLE_ID`,
+`APPLE_PASSWORD`, `APPLE_TEAM_ID`). [`store-secrets/`](../store-secrets/)
+makes the certificate from a CSR (no Mac needed) and sets all of them, plus the
+`MSIX_*` variables. The workflow unsets empty ones, so it builds unsigned until
+they exist.
 
 ## Develop
 

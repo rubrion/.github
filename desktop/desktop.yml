@@ -5,9 +5,15 @@ name: Desktop (Windows, macOS, Linux)
 #
 # Optional secrets:
 #   macOS signing + notarization (without them the .dmg is unsigned and
-#   macOS refuses to open it): APPLE_CERTIFICATE (base64 .p12),
-#   APPLE_CERTIFICATE_PASSWORD, APPLE_SIGNING_IDENTITY, APPLE_ID,
-#   APPLE_PASSWORD (app-specific password), APPLE_TEAM_ID.
+#   macOS refuses to open it):
+#     signing: APPLE_CERTIFICATE (base64 .p12 of the "Developer ID
+#     Application" certificate + its private key), APPLE_CERTIFICATE_PASSWORD,
+#     APPLE_SIGNING_IDENTITY ("Developer ID Application: <name> (<TEAMID>)").
+#     notarization, preferred: the App Store Connect API key, APPLE_API_ISSUER
+#     (Issuer ID), APPLE_API_KEY (Key ID), APPLE_API_KEY_P8 (the .p8 file's
+#     contents). Fallback: APPLE_ID, APPLE_PASSWORD (app-specific password),
+#     APPLE_TEAM_ID.
+#   Set all of them with store-secrets/ (rubrion/.github), never by hand.
 #   Microsoft Store (repository variables, from Partner Center → Product
 #   identity): MSIX_IDENTITY_NAME, MSIX_PUBLISHER (CN=...),
 #   MSIX_PUBLISHER_DISPLAY_NAME. The .msix goes unsigned to the
@@ -89,12 +95,24 @@ jobs:
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+          APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
         shell: bash
         run: |
+          # notarize with the API key when there is one: Tauri reads the .p8 from a path
+          if [ -n "$APPLE_API_KEY_P8" ] && [ -n "$APPLE_API_KEY" ] && [ -n "$APPLE_API_ISSUER" ]; then
+            export APPLE_API_KEY_PATH="$RUNNER_TEMP/AuthKey_$APPLE_API_KEY.p8"
+            printf '%s\n' "$APPLE_API_KEY_P8" > "$APPLE_API_KEY_PATH"
+            unset APPLE_ID APPLE_PASSWORD
+          fi
+          unset APPLE_API_KEY_P8
           # unset empty Apple vars, or the bundler tries to sign with nothing
-          for v in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID; do
+          for v in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID APPLE_API_ISSUER APPLE_API_KEY; do
             [ -z "${!v}" ] && unset $v
           done
+          # half an API key is no key: Tauri would try to notarize and fail
+          if [ -z "$APPLE_API_KEY_PATH" ]; then unset APPLE_API_ISSUER APPLE_API_KEY; fi
           npm run build -- ${{ matrix.args }}
 
       - name: Collect files under stable names

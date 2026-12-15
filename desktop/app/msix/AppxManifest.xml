@@ -10,7 +10,7 @@
   IgnorableNamespaces="uap desktop rescap">
   <Identity Name="__NOME__" Publisher="__EDITOR__" Version="__VERSAO__" ProcessorArchitecture="x64" />
   <Properties>
-    <DisplayName>CHANGE_ME_app_name</DisplayName>
+    <DisplayName>__APP_NOME__</DisplayName>
     <PublisherDisplayName>__EDITOR_NOME__</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>

@@ -16,7 +16,7 @@ name: Desktop (Windows, macOS, Linux)
 #   Set all of them with store-secrets/ (rubrion/.github), never by hand.
 #   Microsoft Store (repository variables, from Partner Center → Product
 #   identity): MSIX_IDENTITY_NAME, MSIX_PUBLISHER (CN=...),
-#   MSIX_PUBLISHER_DISPLAY_NAME. The .msix goes unsigned to the
+#   MSIX_PUBLISHER_DISPLAY_NAME, MSIX_DISPLAY_NAME (the reserved name). The .msix goes unsigned to the
 #   "CHANGE_ME_crate-windows-loja" artifact; the Store signs it on submission.
 #   Publishing: R2_ACCESS_KEY_ID / R2_SECRET_ACCESS_KEY, S3 credentials of
 #   an account API token with "Workers R2 Storage Bucket Item Read + Write"
@@ -140,6 +140,9 @@ jobs:
           NOME: ${{ vars.MSIX_IDENTITY_NAME || 'CHANGE_ME_identity_placeholder' }}
           EDITOR: ${{ vars.MSIX_PUBLISHER || 'CN=Rubrion' }}
           EDITOR_NOME: ${{ vars.MSIX_PUBLISHER_DISPLAY_NAME || 'Rubrion' }}
+          # the name reserved in Partner Center; the Store refuses a package whose
+          # Properties/DisplayName is not one of the app's reserved names
+          APP_NOME: ${{ vars.MSIX_DISPLAY_NAME || 'CHANGE_ME_app_name' }}
         run: |
           $d = "msix-pacote"
           New-Item -ItemType Directory -Force "$d/Assets", "../loja" | Out-Null
@@ -147,7 +150,7 @@ jobs:
           foreach ($a in 'StoreLogo', 'Square44x44Logo', 'Square150x150Logo') { Copy-Item "src-tauri/icons/$a.png" "$d/Assets/" }
           # the Store wants the last number at 0 and a higher version on every upload
           $v = "1.0.${{ github.run_number }}.0"
-          (Get-Content msix/AppxManifest.xml -Raw).Replace('__NOME__', $env:NOME).Replace('__EDITOR_NOME__', $env:EDITOR_NOME).Replace('__EDITOR__', $env:EDITOR).Replace('__VERSAO__', $v) |
+          (Get-Content msix/AppxManifest.xml -Raw).Replace('__NOME__', $env:NOME).Replace('__APP_NOME__', $env:APP_NOME).Replace('__EDITOR_NOME__', $env:EDITOR_NOME).Replace('__EDITOR__', $env:EDITOR).Replace('__VERSAO__', $v) |
             Set-Content "$d/AppxManifest.xml" -Encoding utf8
           $mk = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\makeappx.exe" | Sort-Object FullName -Descending | Select-Object -First 1
           & $mk.FullName pack /d $d /p "../loja/CHANGE_ME_app_name-$v.msix" /o

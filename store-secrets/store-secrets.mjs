@@ -202,6 +202,7 @@ if (devidReady) {
 }
 if (msixReady) {
 	V.MSIX_IDENTITY_NAME = E.MSIX_IDENTITY_NAME;
+	if (E.MSIX_DISPLAY_NAME) V.MSIX_DISPLAY_NAME = E.MSIX_DISPLAY_NAME;
 	V.MSIX_PUBLISHER = E.MSIX_PUBLISHER;
 	V.MSIX_PUBLISHER_DISPLAY_NAME = E.MSIX_PUBLISHER_DISPLAY_NAME;
 }
@@ -258,7 +259,7 @@ if (want('github')) {
 			const r = run('gh', ['secret', 'set', k, '-R', E.GITHUB_REPO], { input: V[k] });
 			r.code ? fail(`github: secret ${k}: ${r.err.trim().slice(0, 200)}`) : ok(`github: secret ${k}`);
 		}
-		for (const k of ['MSIX_IDENTITY_NAME', 'MSIX_PUBLISHER', 'MSIX_PUBLISHER_DISPLAY_NAME']) {
+		for (const k of ['MSIX_DISPLAY_NAME', 'MSIX_IDENTITY_NAME', 'MSIX_PUBLISHER', 'MSIX_PUBLISHER_DISPLAY_NAME']) {
 			if (!V[k]) continue;
 			const r = run('gh', ['variable', 'set', k, '-R', E.GITHUB_REPO], { input: V[k] });
 			r.code ? fail(`github: variable ${k}: ${r.err.trim().slice(0, 200)}`) : ok(`github: variable ${k}`);
@@ -343,6 +344,7 @@ if (want('infisical')) {
 		put(...A, 'DEVELOPER_ID_IDENTITY', V.APPLE_SIGNING_IDENTITY, 'GitHub APPLE_SIGNING_IDENTITY');
 		if (E.INFISICAL_APP_PROJECT) {
 			const P = [E.INFISICAL_APP_PROJECT, E.INFISICAL_APP_PATH || '/stores'];
+			put(...P, 'MSIX_DISPLAY_NAME', V.MSIX_DISPLAY_NAME, 'Partner Center → Product identity (reserved name)');
 			put(...P, 'MSIX_IDENTITY_NAME', V.MSIX_IDENTITY_NAME, 'Partner Center → Product identity');
 			put(...P, 'MSIX_PUBLISHER', V.MSIX_PUBLISHER, 'Partner Center → Product identity');
 			put(...P, 'MSIX_PUBLISHER_DISPLAY_NAME', V.MSIX_PUBLISHER_DISPLAY_NAME, 'Partner Center → Product identity');

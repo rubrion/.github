@@ -236,7 +236,7 @@ if (want('apple')) {
 			else {
 				const made = await http('POST', `${api}/bundleIds`, {
 					headers: auth,
-					body: { data: { type: 'bundleIds', attributes: { identifier: id, name: E.APP_NAME || id, platform: 'IOS' } } },
+					body: { data: { type: 'bundleIds', attributes: { identifier: id, name: (E.APP_NAME || '').normalize('NFD').replace(/[^A-Za-z0-9 ]/g, '').trim() || id.replace(/\./g, ' '), platform: 'IOS' } } },
 				});
 				if (made.status === 201) ok(`apple: registered bundle id ${id}`);
 				else fail(`apple: could not register ${id} (${why(made)})`);
@@ -280,11 +280,12 @@ if (want('codemagic')) {
 			if (apps.status !== 200) fail(`codemagic: token refused (${why(apps)})`);
 			else {
 				const want = E.CODEMAGIC_APP.toLowerCase();
-				const hit = (apps.json.applications ?? []).filter(
-					(a) => a.appName?.toLowerCase() === want || JSON.stringify(a.repository ?? '').toLowerCase().includes(`/${want}.git`),
-				);
+				const all = apps.json.applications ?? [];
+				let hit = all.filter((a) => a.appName?.toLowerCase() === want);
+				// Codemagic names an app after its repo but allows renames: fall back to the repository URL
+				if (!hit.length) hit = all.filter((a) => new RegExp(`[/:]${want.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(\\.git)?"`, 'i').test(JSON.stringify(a.repository ?? a)));
 				if (hit.length === 1) appId = hit[0]._id;
-				else fail(`codemagic: ${hit.length ? 'several apps' : 'no app'} named ${E.CODEMAGIC_APP}; put its id (from its codemagic.io/app/<id> URL) in CODEMAGIC_APP`);
+				else fail(`codemagic: ${hit.length ? 'several apps' : 'no app'} named ${E.CODEMAGIC_APP} (apps: ${all.map((a) => a.appName).join(', ')}); put its id (from its codemagic.io/app/<id> URL) in CODEMAGIC_APP`);
 			}
 		}
 		if (appId) {

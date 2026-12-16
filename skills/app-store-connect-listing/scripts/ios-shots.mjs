@@ -11,7 +11,7 @@
 //   "marker": "ExampleApp",                    // capacitor appendUserAgent
 //   "locale": "pt-BR", "timezone": "America/Sao_Paulo",
 //   "out": "../store/ios",                     // folder for the PNGs
-//   "devices": ["iphone-69", "ipad-13"],       // keys of DEVICES below (default: both)
+//   "devices": ["iphone-63", "iphone-69", "ipad-13"], // keys of DEVICES below (default: these three)
 //   "hide": ["[data-cookie-banner]"],          // CSS hidden before every shot (banners, toasts)
 //   "login": [                                 // run once per device
 //     { "goto": "/entrar" },
@@ -37,6 +37,10 @@ import { dirname, resolve, join } from 'node:path';
 const DEVICES = {
 	// iPhone 6.9" (required): 1320×2868
 	'iphone-69': { viewport: { width: 440, height: 956 }, deviceScaleFactor: 3, size: [1320, 2868],
+		ua: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148' },
+	// iPhone with Dynamic Island, medium display (6.3", REQUIRED since 2026: the
+	// "iPhone with Dynamic Island (medium display)" slot rejects 6.9" images): 1206×2622
+	'iphone-63': { viewport: { width: 402, height: 874 }, deviceScaleFactor: 3, size: [1206, 2622],
 		ua: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148' },
 	// iPhone 6.9" alt: 1290×2796
 	'iphone-69-alt': { viewport: { width: 430, height: 932 }, deviceScaleFactor: 3, size: [1290, 2796],
@@ -82,7 +86,7 @@ const pngInfo = (buf) => ({ w: buf.readUInt32BE(16), h: buf.readUInt32BE(20), al
 const browser = await chromium.launch();
 let bad = 0;
 try {
-	for (const key of cfg.devices ?? ['iphone-69', 'ipad-13']) {
+	for (const key of cfg.devices ?? ['iphone-63', 'iphone-69', 'ipad-13']) {
 		const d = DEVICES[key];
 		if (!d) throw new Error(`unknown device ${key}`);
 		const ctx = await browser.newContext({

@@ -42,15 +42,15 @@ Content questions are None / Infrequent / Frequent; capability and control quest
 | Step | Questions | Gestus |
 |---|---|---|
 | In-App Controls | Parental controls; age assurance (age verification) | No, No |
-| Capabilities | Unrestricted web access (a browser or any site inside the app); user-generated content shared with other users; messaging or chat between users; advertising | No (only `allowNavigation` loads, every other link opens Safari); No (content stays inside the user's own office team, nothing public); No; No |
-| Mature Themes | Profanity or crude humor; horror or fear themes; alcohol, tobacco or drug use or references | None ×3 |
+| Capabilities | Unrestricted web access (a browser or any site inside the app; 16+); user-generated content broadly distributed; social media (feed, 13+); messaging and chat between users; shared location; advertising | No (only `allowNavigation` loads, every other link opens Safari); No (content stays inside the user's own office team, nothing public); No; No (the AI assistant talks only to its user: not chat between users); No; No |
+| Mature Themes | Profanity or crude humor; horror or fear themes; alcohol, tobacco or drug use or references; dating and relationships (incl. a virtual companion in romantic/sexual exchanges, "scripted or generated": 18+) | None ×4 (a work assistant is not a companion) |
 | Medical or Wellness | Medical or treatment information; health or wellness topics | None ×2 |
 | Sexuality or Nudity | Mature or suggestive themes; sexual content or nudity; graphic sexual content and nudity | None ×3 |
 | Violence | Cartoon or fantasy violence; realistic violence; prolonged graphic or sadistic realistic violence; guns or other weapons | None ×4 |
 | Chance-Based Activities | Simulated gambling; gambling (real money); contests; loot boxes | None / No |
 | Additional | Age rating override (only to rate higher); age suitability URL (optional); Made for Kids | none; none; No |
 
-"Unrestricted web access" = Yes forces 18+. A Capacitor shell with `allowNavigation` limited to the app's own domain is No. User-generated content shared publicly brings guideline 1.2 (report, block, filter) into review: answer by what users can actually see of each other.
+"Unrestricted web access" = Yes forces 16+. There is no separate AI/chatbot question (checked against Apple's "Age ratings values and definitions", Dec 2026): an AI assistant counts only through "Dating and Relationships" (companion) and, if users reach each other through it, "Messaging and Chat"; AI matters instead for China (AIGC, §4). A Capacitor shell with `allowNavigation` limited to the app's own domain is No. User-generated content shared publicly brings guideline 1.2 (report, block, filter) into review: answer by what users can actually see of each other.
 
 ## 3. App Privacy (Privacidade do app)
 
@@ -106,12 +106,14 @@ No analytics, ads, crash SDKs or device ids. Purchases are not collected in the 
 | Field | Options | Gestus |
 |---|---|---|
 | Price Schedule (Preço) | Free (Gratuito) or a price; changes later are allowed (unlike Play) | Free |
-| Availability (Disponibilidade) | all countries or a list | Brazil |
+| Availability (Disponibilidade) | all countries or a list | Brazil (China mainland out: see below) |
 | Pre-Orders | optional | No |
 | App Distribution Methods | Public / Private (Apple Business Manager custom app) | Public |
 | iPhone and iPad Apps on Apple Silicon Macs | make available on Mac (unmodified) | off: the Mac has its own desktop app or the website |
 | Apple Vision Pro | make available (compatible) | off |
 | Tax Category | default | default |
+
+**China mainland.** With China in Availability, App Compliance shows "Security Assessment Required for China Mainland Distribution" and, for apps with AI features, "AIGC Services Declaration Required for China Mainland Distribution". They need Chinese filings (CAC). Remove China mainland from Availability unless the client really distributes there; then both stay informational and don't block "Add for Review".
 
 ## 5. Version page (iOS App → 1.0 Prepare for Submission / Preparar para envio)
 
@@ -120,13 +122,13 @@ No analytics, ads, crash SDKs or device ids. Purchases are not collected in the 
 | Previews and Screenshots (Pré-visualizações e capturas de tela) | iPhone 6.9" 1320×2868 or 1290×2796 (required); iPad 13" 2064×2752 or 2048×2732 (required when the app runs on iPad); 1–10 per size per language; PNG/JPEG RGB, no alpha; previews (videos) optional, 15–30 s | `TARGETED_DEVICE_FAMILY = "1,2"`: both needed |
 | Promotional Text (Texto promocional) | 170; changes without a new version; not indexed for search | `Pergunte ao assistente o que está atrasado, quem está com mais horas e o que falta entregar. A Gestus confere, organiza e avisa.` (128) |
 | Description (Descrição) | 4000; plain text; changes only with a new version | the full description from `store/listing.md` (≈1,150) |
-| Keywords (Palavras-chave) | 100, comma-separated, no spaces, not repeating name/subtitle words, no competitor names | `arquitetura,escritório,projeto,prancha,prazo,horas,agenda,entregável,equipe,obra,cronograma` (91 chars, 93 bytes) |
+| Keywords (Palavras-chave) | 100, comma-separated, no spaces, not repeating name/subtitle words, no competitor names | `arquitetura,escritório,entregável,cronograma,agenda,horas,equipe,obra,tarefa,cliente,gestão` (91 chars, 94 bytes; projeto/prancha/prazo are already in the subtitle) |
 | Support URL (URL de suporte) | required, public, a way to contact | `https://gestus.app.br` (footer has `contato@gestus.app.br`) or a contact page |
 | Marketing URL (URL de marketing) | optional | `https://gestus.app.br` |
-| Version (Versão) | must match the build's `CFBundleShortVersionString` (`package.json` version) | `1.0.0` |
-| Copyright (Direitos autorais) | "<year> <holder>", no "©" needed | `2026 Gestus` |
+| Version (Versão) | must match the build's `CFBundleShortVersionString` (`package.json` version); App Store Connect pre-fills `1.0`, rename it or the build can't be picked | `1.0.0` |
+| Copyright (Direitos autorais) | "<year> <holder>", no "©" needed; the legal holder (the seller) | `2026 RUBRION TECH LTDA` |
 | Routing App Coverage File | navigation apps only | — |
-| Build | pick the TestFlight build (the pipeline attaches it when it submits) | — |
+| Build | first version: Build → **+** → the TestFlight build (processed, same version string); later versions: the pipeline attaches it when it submits | `1.0.0 (N)` from Codemagic |
 | What's New in This Version | 4000; **not shown and refused on the first version** | — |
 
 ### App Review Information (Informações para revisão do app)
@@ -156,7 +158,7 @@ The app sells nothing: plans are contracted by the office outside the app, and n
 - Manually release this version / Automatically release this version (after approval) / Automatically release no earlier than <date>. The pipeline submits with `AFTER_APPROVAL` (automatic).
 - Phased Release for Automatic Updates (7 days): only from the second version on.
 
-Then **Add for Review** (Adicionar para revisão) → Submit (Enviar para revisão). The first version can only be submitted when every page above is complete; until then the pipeline's App Store step fails and only TestFlight gets the build.
+Then **Save** → **Add for Review** (Adicionar para revisão; creates a draft submission only) → **Review Submission** panel → **Submit for Review** (Enviar para revisão). The first version can only be submitted when every page above is complete; until then the pipeline's App Store step fails and only TestFlight gets the build. So the first one is by hand; from the second on the release tag submits (§7). Don't push a release tag while the hand-made submission is in review: `--cancel-previous-submissions` cancels it.
 
 ## 6. TestFlight → Test Information (Informações de teste)
 
@@ -210,7 +212,7 @@ Groups: internal testers (App Store Connect users, up to 100, get every build at
 
 Smaller devices reuse the largest set. 1 to 10 per size per language, PNG or JPEG, RGB, no transparency. Play's 1080×1920 shots match none of these.
 
-Playwright: `browser.newContext({ viewport, deviceScaleFactor, isMobile: true, hasTouch: true, userAgent: <iOS Safari UA> + ' ' + <appendUserAgent marker>, locale })`, sign in as the reviewer, `page.screenshot({ path })`; flatten if needed (`magick in.png -background white -alpha remove -alpha off out.png`). Gestus marker: `GestusApp`; files: `store/ios-pt-1-inicio.png` … `ios-pt-6-assistente.png`, `ipad-pt-1-inicio.png` …
+Playwright: `scripts/ios-shots.mjs <config.json>` does `browser.newContext({ viewport, deviceScaleFactor, isMobile: true, hasTouch: true, userAgent: <iOS Safari UA> + ' ' + <appendUserAgent marker>, locale })`, runs the login steps (password from env), shoots each page and checks size and alpha; flatten if needed (`magick in.png -background white -alpha remove -alpha off out.png`). Gestus marker: `GestusApp`; files: `store/ios/iphone-69-1-inicio.png` … `iphone-69-5-agenda.png`, `ipad-13-1-inicio.png` …; its config is inline in `gestus-app/store/app-store-connect.md` §9.
 
 ## After launch, every update
 

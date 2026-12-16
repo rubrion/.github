@@ -142,8 +142,11 @@ workflows:
           success: true
           failure: true
 
-  # iOS: signed IPA to TestFlight. Submitting for App Store review is done by
-  # hand in App Store Connect (listing, screenshots, privacy, review notes).
+  # iOS: signed IPA to TestFlight; a release tag build also submits the version
+  # to App Store review. Only the FIRST version is submitted by hand in App
+  # Store Connect (listing, screenshots, privacy, review notes: skill
+  # app-store-connect-listing); don't push a release tag while it is in review,
+  # the pipeline would cancel that submission.
   #
   # Everything it needs comes from the env group, set by rubrion/.github
   # store-secrets (never by hand): APP_STORE_CONNECT_ISSUER_ID,

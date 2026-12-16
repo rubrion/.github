@@ -49,17 +49,40 @@ Missing pieces block submission or review. Build or flag them:
 
 ## 3. Write `<app-dir>/store/app-store-connect.md`
 
-Same folder and style as `play-console.md`: a status table first (reviewer account, deletion, privacy URL, support URL, screenshots, Test Information done or not), then one section per App Store Connect page, in the console's order, each field with its exact label (the person may use App Store Connect in Portuguese: give the pt-BR label too), the answer ready to paste, and its character count when limited. Order:
+Same folder and style as `play-console.md`. **At the top, an "Unable to Add for Review" checklist**: one row per blocker the version page shows (or will show), with the verbatim error, where to click and what to enter (table below), plus the steps the error list leaves out (build, screenshots, App Review Information, version release, price, Add for Review → Submit for Review). The person usually opens the file while staring at that red banner. Then a status table (reviewer account, deletion, privacy URL, support URL, screenshots, Test Information done or not), then one section per App Store Connect page, in the console's order, each field with its exact label (the person may use App Store Connect in Portuguese: give the pt-BR label too), the answer ready to paste, and its character count when limited. Order:
 
 1. **New App** (Apps → +): platforms, name (≤30), primary language, bundle id, SKU, user access
 2. **App Information**: subtitle (≤30), category and secondary category, content rights, age rating questionnaire (current Apple questionnaire, every question with its answer), EU Digital Services Act trader status, license agreement (Apple standard EULA)
 3. **App Privacy**: privacy policy URL, data collection (each data type, its purposes, linked to the user, used for tracking), derived like Play's Data safety
-4. **Pricing and Availability**: price, countries, distribution (public), Mac/Vision Pro availability
+4. **Pricing and Availability**: price, countries (China mainland out unless the client is registered there: AI apps need an AIGC filing), distribution (public), Mac/Vision Pro availability
 5. **Version page** (iOS App → version): screenshots per size, promotional text (≤170), description (≤4000), keywords (≤100), support URL, marketing URL, version, copyright, build, App Review Information (sign-in required, user name, password, contact, notes), version release option
 6. **TestFlight → Test Information**: beta app description, feedback email, marketing URL, privacy policy URL, Beta App Review contact, sign-in required + demo account, review notes; license agreement left empty (Apple standard EULA applies)
 7. **Pipeline**: what each push does and what the person runs to submit
 8. **Review risks**: 4.2, 3.1.1 / 3.1.3(b), 5.1.1(v), 4.8, export compliance; what the app does about each and what the review notes say
 9. **Graphics check**: sizes present, sizes missing, how to generate them
+
+### "Unable to Add for Review": blocker → fix
+
+App Store Connect lists these (verbatim) when "Add for Review" is pressed with pages incomplete. The checklist answers each one:
+
+| Error text | Where | Fix |
+|---|---|---|
+| "You must respond to the required age ratings questions" | General → App Information → Age Rating → Edit | every question of the current questionnaire (fields.md §2), Save |
+| "You must set up Content Rights Information in App Information" | App Information → Content Rights → Set Up | "contain, show, or access third-party content?" No (or Yes + rights), Save |
+| "Before you can submit this app for review, an Admin must provide information about the app's privacy practices in the App Privacy section" | Trust & Safety → App Privacy → Get Started (Admin or Account Holder only) | data types, purposes, linked = Yes, tracking = No, then **Publish** (saving is not enough) |
+| "You must select a primary category" | App Information → Category | primary (+ secondary), Save |
+| "You must enter a Privacy Policy URL in App Privacy" | App Privacy → Privacy Policy → Edit | the public policy URL (it lives in App Privacy, not on the version page) |
+| Description / Keywords / Support URL required | version page, per localization | the texts; also promotional text, marketing URL, copyright |
+| Build missing (often not in the list until the rest is fixed) | version page → Build → **+** | the TestFlight build whose version equals the page's version string (`1.0.0` ≠ `1.0`: rename the version if the "+" shows nothing) and that finished processing |
+| Screenshots missing | version page → Previews and Screenshots, one tab per required display | §4 sizes |
+
+Not blockers but on the same screen:
+- **"Security Assessment Required for China Mainland Distribution"** and **"AIGC Services Declaration Required for China Mainland Distribution"** (App Compliance). They apply only if China mainland is in Availability; the AIGC one appears when the app has AI features. For a Rubrion app not targeting China: Pricing and Availability → Availability → remove China mainland (or limit to the real countries). Then they stay informational and don't block. Never fill them for an app with an AI assistant unless the client has a Chinese CAC registration.
+- The **Digital Services Act** trader status blocks only EU distribution.
+
+Final steps, in order: version page **Save** → **Add for Review** (only creates a draft submission) → the **Review Submission** panel (or App Review → Submissions) → **Submit for Review**. Version Release "Automatically release this version" matches what the pipeline uses later.
+
+**First submission by hand, later ones by the pipeline.** The first version is always submitted here by hand, with the build the pipeline already put on TestFlight: Apple refuses an API submission until every page is complete. From then on `ios-appstore` on a release tag (e.g. `<app>-v*` on `main`) runs `app-store-connect publish ... --app-store --release-type AFTER_APPROVAL --cancel-previous-submissions`: it creates the version, attaches the build and submits it. Say in the file: don't push a release tag while the hand-made submission is in review (`--cancel-previous-submissions` cancels it). Listing, App Privacy, age rating and screenshots stay manual.
 
 Rules for the text:
 - Secrets (review password or code) are never written into the file or chat. Name the secret and give the command that prints it locally (`! infisical secrets get NAME --plain --env=prod --path=... --projectId=...`).
@@ -76,15 +99,22 @@ Rules for the text:
   - iPad 13": 2064×2752 (or 2048×2732), 1 to 10. Required when `TARGETED_DEVICE_FAMILY` includes `2`.
   - PNG or JPEG, RGB, no alpha (the `file` output must not say RGBA).
   - Play's 1080×1920 shots are **not** valid for Apple (wrong size and ratio). Don't resize them: stretched shots get rejected (2.3.3) and look wrong.
-- Generate missing shots from the real app with Playwright on the reviewer account, through the same user agent marker as the shell (so billing and Google sign-in are hidden as in the app):
-  - iPhone 6.9": viewport 440×956, `deviceScaleFactor: 3`, `isMobile: true`, `hasTouch: true` → 1320×2868
-  - (alt) 430×932 × 3 → 1290×2796
-  - iPad 13": viewport 1032×1376, `deviceScaleFactor: 2`, `isMobile: true`, `hasTouch: true` → 2064×2752
-  - user agent: an iOS Safari UA with the `appendUserAgent` marker added; same screens and order as the Play shots; name them `ios-<locale>-<n>-<screen>.png` and `ipad-<locale>-<n>-<screen>.png` in `<app-dir>/store/`. Flatten to RGB if the capture has alpha.
+- Generate missing shots from the real production app with `scripts/ios-shots.mjs`, on the reviewer account, through the same user agent marker as the shell (so billing and Google sign-in are hidden as in the app). It takes a JSON config (URL, marker, login steps, pages, CSS to hide), reads the password only from an env var, and checks size and alpha of every PNG:
+  ```
+  cd <repo with playwright>   # npx playwright --version; npx playwright install chromium if the browser is missing
+  export REVIEW_PASSWORD="$(infisical secrets get REVIEW_PASSWORD --plain --env=prod --path=... --projectId=...)"
+  node <skill>/scripts/ios-shots.mjs /path/to/shots.json   # keep the config outside the repo (scratchpad) or inline in the .md
+  ```
+  Recipe built in (`isMobile`, `hasTouch`, iOS Safari UA + marker, pt-BR, America/Sao_Paulo):
+  - iPhone 6.9": viewport 440×956, `deviceScaleFactor: 3` → 1320×2868 (alt `iphone-69-alt`: 430×932 × 3 → 1290×2796)
+  - iPad 13": viewport 1032×1376, `deviceScaleFactor: 2` → 2064×2752
+  - output `<app-dir>/store/ios/<device>-<n>-<screen>.png` (`iphone-69-1-inicio.png`, `ipad-13-1-inicio.png`), same screens and order as the Play shots.
+  - Navigate by URL (`goto`) rather than clicks where possible (master-detail lists change URL by query string, not path). Only navigation: no step that saves data on the production account. Hide first-run cards, cookie banners and toasts with `hide` selectors instead of dismissing them, unless dismissing is client-only (localStorage).
+  - Then look at a contact sheet of the shots: real content (not the login page), no billing, no banners, and demo data with current dates (a demo seeded months ago shows "0 h this week" and overdue deadlines: tell the person to refresh the seed).
 - The app icon comes from the build (`ios/App/App/Assets.xcassets/AppIcon.appiconset`, 1024×1024): `file` must say RGB, not RGBA (App Store rejects icons with alpha). Nothing to upload in the listing.
 - Character counts within limits (`wc -m`; keywords also `wc -c`).
 - Privacy policy, support, marketing and deletion URLs return 200 (`curl -sI`).
 - Review login works on production: sign in with it once in a browser (don't print the password).
 - `whatsnew/*.txt` is platform-neutral.
 
-Then tell the person what's left that only they can do, in order: create the app record (New App), fill Test Information, run `ios-appstore` once (TestFlight), fill App Information / App Privacy / Pricing / version page from the file, upload the screenshots, then trigger the App Store submission the pipeline uses (or "Add for Review" by hand for the first version).
+Then tell the person what's left that only they can do, in order: create the app record (New App), fill Test Information, run `ios-appstore` once (TestFlight), fill App Information / App Privacy (Publish) / Pricing and Availability (no China mainland) / version page from the file, upload the screenshots, select the build, App Review contact, then **Add for Review → Submit for Review** by hand for the first version; later versions go through the pipeline's release tag.

@@ -91,10 +91,16 @@ stops the build in seconds when one of the problems below is present.
    registers the bundle id with Apple and fills the env group. The Apple
    account's `CERTIFICATE_PRIVATE_KEY` is **one per Apple account** (Infisical
    `infra · prod · /apple`): reuse it for every app, never generate a second.
-4. **App Store Connect app record**, the one manual step (Apple's API cannot
+4. **App Store Connect app record**, a manual step (Apple's API cannot
    create apps): https://appstoreconnect.apple.com/apps → **+** → New App,
    with the bundle id from step 3.
-5. Start `ios-appstore` in Codemagic → the build lands in TestFlight.
+5. **TestFlight → Test Information** (`https://appstoreconnect.apple.com/apps/<apple id>/testflight/test-info`),
+   once per app, before the first build: Feedback Email, Beta App Review
+   contact (first/last name, phone, email), sign-in required + the reviewer
+   demo account, review notes. Without it the upload works but
+   `submit_to_testflight` fails ("App is missing required Beta App
+   Information") and the build only reaches internal testers.
+6. Start `ios-appstore` in Codemagic → the build lands in TestFlight.
 
 ### Before the first App Store review
 

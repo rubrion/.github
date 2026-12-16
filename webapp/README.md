@@ -65,9 +65,14 @@ in one Worker, but split as soon as the app has its own release pace.
   work with the **previous** release still running (add columns, backfill, then
   remove later). Export the database (`wrangler d1 export`) before destructive
   ones.
-- Production-only is fine at the start. When a product has paying users and more
-  than one developer, add `env.staging` in wrangler, `main` → staging and a
-  `production` branch → prod.
+- Production-only is fine at the start (`main` → prod). When a product has
+  paying users and more than one developer, add `env.staging` in wrangler and a
+  `develop` branch → staging; `main` stays prod and moves only by fast-forward
+  from `develop` (`git push origin develop:main`). Never a `production` branch:
+  `main` is production everywhere, and the store apps release from version tags
+  on `main` ([`../mobile/`](../mobile/)). Reference: `rubrion/rubry-monorepo`
+  (`promote.yml`, and `sync-develop.yml`, which merges the release engine's
+  version bumps on `main` back into `develop`).
 
 ## Secrets
 

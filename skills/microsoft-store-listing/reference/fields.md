@@ -160,10 +160,10 @@ Gestus: host `app.gestus.app.br`, email `revisao@gestus.app.br`, password `REVIE
 
 ## 9. Restricted capability: runFullTrust
 
-Question: *Why do you need the runFullTrust capability, and how will it be used in your product?* Template:
+Question: *Why do you need the runFullTrust capability, and how will it be used in your product?* The box is short (a ~640-character text was cut off in practice): keep it under ~300 characters. Template:
 
 ```
-<App> is a desktop (Win32) application built with Tauri and the WebView2 runtime, packaged as MSIX with the Desktop Bridge. runFullTrust is required for any packaged Win32 executable (EntryPoint Windows.FullTrustApplication). The app uses it only to run its own window: a notification-area (tray) icon, saving files the user downloads into their Downloads folder, a single-instance lock and remembering window size and position. It does not install drivers or services, does not modify system settings and does not access other applications' data.
+<App> is a Win32 desktop app (Tauri 2 + WebView2) packaged as MSIX. runFullTrust is required for any packaged Win32 executable. It is used only for the app's own window, tray icon, saving downloads to the Downloads folder and the StartupTask. No drivers, services or system changes.
 ```
 
 ## 10. Store policy points (answers ready)

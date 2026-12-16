@@ -48,8 +48,10 @@ on:
 jobs:
   bump:
     runs-on: ubuntu-latest
-    # The engine authors its own release commit with [skip ci]; never recurse.
-    if: ${{ !contains(github.event.head_commit.message, '[skip ci]') }}
+    # Never recurse on the engine's own release commit. It is NOT marked
+    # [skip ci]: Codemagic (and Actions such as rubry's sync-develop) skip
+    # commits marked that way, and the release tag points at this commit.
+    if: ${{ !startsWith(github.event.head_commit.message, 'chore(release)') }}
     outputs:
       released: ${{ steps.plan.outputs.released }}
       version: ${{ steps.plan.outputs.version }}
@@ -116,15 +118,17 @@ jobs:
           base="${last_tag#"$TAG_PREFIX"}"; base="${base%%+*}"
           range="${last_tag}..HEAD"
 
-          # Conventional Commits -> bump level. Highest wins.
+          # Conventional Commits -> bump level. Highest wins. Only commits that
+          # touch the app's folder count (a feat: in another package of the
+          # monorepo must not bump the app).
           level=none
-          if git log "$range" --no-merges --pretty='%s%n%b' \
+          if git log "$range" --no-merges --pretty='%s%n%b' -- "$APP_DIR" \
                | grep -qE '(^[a-z]+(\(.+\))?!:)|^BREAKING CHANGE'; then
             level=major
-          elif git log "$range" --no-merges --pretty='%s' \
+          elif git log "$range" --no-merges --pretty='%s' -- "$APP_DIR" \
                | grep -qE '^feat(\(.+\))?:'; then
             level=minor
-          elif git log "$range" --no-merges --pretty='%s' \
+          elif git log "$range" --no-merges --pretty='%s' -- "$APP_DIR" \
                | grep -qE '^(fix|perf)(\(.+\))?:'; then
             level=patch
           fi
@@ -194,7 +198,7 @@ jobs:
           esac
 
           git add -A
-          git commit -m "chore(release): ${NEW_TAG} [skip ci]"
+          git commit -m "chore(release): ${NEW_TAG}"
           git tag "$NEW_TAG"
           git push origin "HEAD:${BRANCH}"
           git push origin "refs/tags/${NEW_TAG}"

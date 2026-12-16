@@ -110,9 +110,12 @@ has both the secret and `AUTO_RELEASE=true`.
 
 ### Notes
 
-- The engine's own release commit carries `[skip ci]`, so it never loops and never
-  triggers a Codemagic build. Trigger builds in the Codemagic UI as usual; they
-  read the bumped version file.
+- Only commits that touch `app-dir` count toward the bump (a `feat:` elsewhere in
+  a monorepo doesn't bump the app).
+- The engine's own release commit (`chore(release): <tag>`) is skipped by the
+  job's `if`, so it never loops. It is deliberately **not** marked `[skip ci]`:
+  the release tag points at it, and Codemagic skips `[skip ci]` commits, which
+  would silently drop the store release (`mobile/`: releases are tags).
 - **Exotic stack** (not `pubspec.yaml` / `package.json`)? Pass a `version-script`
   input pointing at a repo script that implements `get` and `set <X.Y.Z>`.
 - This automates **versioning only**. Building and publishing the binary stays

@@ -43,6 +43,22 @@ workflows:
     max_build_duration: 45
     instance_type: mac_mini_m2
 
+    # Store builds start by themselves when the shell changes (a web deploy
+    # alone already updates the app): main -> internal / TestFlight,
+    # production -> store review.
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+        - pattern: production
+      cancel_previous_builds: true
+    when:
+      changeset:
+        includes:
+          - 'CHANGE_ME_app_dir/'
+          - 'codemagic.yaml'
+
     environment:
       node: 22
       java: 21
@@ -144,6 +160,22 @@ workflows:
     max_build_duration: 60
     instance_type: mac_mini_m2
 
+    # Store builds start by themselves when the shell changes (a web deploy
+    # alone already updates the app): main -> internal / TestFlight,
+    # production -> store review.
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+        - pattern: production
+      cancel_previous_builds: true
+    when:
+      changeset:
+        includes:
+          - 'CHANGE_ME_app_dir/'
+          - 'codemagic.yaml'
+
     environment:
       node: 22
       xcode: latest
@@ -207,20 +239,6 @@ workflows:
           echo "VERSION_NAME=$VERSION_NAME" >> "$CM_ENV"
           echo "CHANGE_ME_app_name $VERSION_NAME ($BUILD)"
 
-      - name: Release notes
-        script: |
-          # store/whatsnew/<locale>.txt -> release_notes.json, which Codemagic
-          # sends to TestFlight as "What to test".
-          [ -d store/whatsnew ] || { echo "no store/whatsnew"; exit 0; }
-          node -e '
-            const fs = require("fs");
-            const notes = fs.readdirSync("store/whatsnew").filter((f) => f.endsWith(".txt"))
-              .map((f) => ({ language: f.slice(0, -4), text: fs.readFileSync("store/whatsnew/" + f, "utf8").trim().slice(0, 4000) }));
-            const out = JSON.stringify(notes, null, 2);
-            fs.writeFileSync(process.env.CM_BUILD_DIR + "/release_notes.json", out);
-            console.log(out);
-          '
-
       - name: Build signed IPA
         script: |
           xcode-project build-ipa \
@@ -228,16 +246,43 @@ workflows:
             --scheme "$XCODE_SCHEME" \
             --archive-xcargs "CURRENT_PROJECT_VERSION=$BUILD MARKETING_VERSION=$VERSION_NAME"
 
+      - name: Publish (TestFlight; production branch -> App Store review)
+        script: |
+          # Every branch: TestFlight (internal testers at once, external ones
+          # after Apple's beta review). The production branch also submits the
+          # version to App Store review, released as soon as Apple approves it.
+          # Scripted, not `publishing:`, so the target can follow the branch
+          # (same as Android's track).
+          node -e '
+            const fs = require("fs");
+            const d = "store/whatsnew";
+            const notes = fs.existsSync(d) ? fs.readdirSync(d).filter((f) => f.endsWith(".txt"))
+              .map((f) => ({ locale: f.slice(0, -4), whats_new: fs.readFileSync(d + "/" + f, "utf8").trim().slice(0, 4000) })) : [];
+            fs.writeFileSync("store-notes.json", JSON.stringify(notes));
+            console.log(JSON.stringify(notes, null, 2));
+          '
+          HAS_NOTES=$(node -p 'require("./store-notes.json").length')
+          ARGS=(--path build/ios/ipa/*.ipa --testflight)
+          [ "$HAS_NOTES" -gt 0 ] && ARGS+=(--beta-build-localizations @file:store-notes.json)
+          if [ "$CM_BRANCH" = "production" ]; then
+            ARGS+=(--app-store --platform IOS --version-string "$VERSION_NAME" --release-type AFTER_APPROVAL --cancel-previous-submissions)
+            APP_ID=$(app-store-connect apps list --bundle-id-identifier "$BUNDLE_ID" --json \
+              | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const a=JSON.parse(s).filter(x=>x.attributes.bundleId===process.argv[1]);console.log(a[0]?.id??"")})' "$BUNDLE_ID")
+            LIVE=$(app-store-connect apps app-store-versions "$APP_ID" --state READY_FOR_SALE --json 2>/dev/null \
+              | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{console.log(JSON.parse(s).length)}catch{console.log(0)}})')
+            # Apple refuses "What's New" on an app's first version
+            if [ "${LIVE:-0}" -gt 0 ] && [ "$HAS_NOTES" -gt 0 ]; then
+              ARGS+=(--app-store-version-localizations @file:store-notes.json)
+            fi
+            echo "App Store submission: version $VERSION_NAME (versions live: ${LIVE:-0})"
+          fi
+          app-store-connect publish "${ARGS[@]}"
+
     artifacts:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
 
     publishing:
-      app_store_connect:
-        api_key: $APP_STORE_CONNECT_PRIVATE_KEY
-        key_id: $APP_STORE_CONNECT_KEY_IDENTIFIER
-        issuer_id: $APP_STORE_CONNECT_ISSUER_ID
-        submit_to_testflight: true
       email:
         recipients:
           - hello@rubrion.ai

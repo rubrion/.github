@@ -32,7 +32,31 @@ config — when the canonical pipeline changes, re-sync this file.
    credentials go into the same env group through
    [`store-secrets/`](../store-secrets/), never by hand.
 
+## Builds start by themselves
+
+Both workflows trigger on a push to `main` or `production` that touches the
+app folder or `codemagic.yaml` (`triggering` + `when.changeset`). A web deploy
+alone already updates the app, so the stores only get a build when the shell
+changes. Manual builds from the Codemagic UI still work on any branch.
+
 ## Track follows the branch
+
+| Branch | Android | iOS |
+|---|---|---|
+| `production` | production track | TestFlight **and** App Store review (`--app-store`, released when Apple approves) |
+| anything else | internal track | TestFlight (internal testers at once, external after beta review) |
+
+Release a version: bump it (Conventional Commits, see below), then
+`git push origin main:production`. Every App Store version needs a version
+name higher than the last one released. Notes for both stores come from
+`store/whatsnew/<locale>.txt`. The iOS step leaves "What's New" out of the
+app's first version, because Apple refuses it there.
+
+The **first** App Store version still needs its listing filled once in App
+Store Connect: description, keywords, support URL, screenshots (6.9" iPhone,
+plus 13" iPad unless `TARGETED_DEVICE_FAMILY` is iPhone only), App Privacy,
+age rating, price, and App Review Information. Later versions reuse it.
+
 
 `production` branch → **production** track; every other branch → **internal**.
 (The publish is scripted with `fastlane supply` because Codemagic validates the

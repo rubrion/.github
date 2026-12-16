@@ -9,7 +9,7 @@ AAB) and TestFlight (iOS IPA) from Codemagic.
 Codemagic has no cross-repo include, so this is a **copy**, not a live shared
 config — when the canonical pipeline changes, re-sync this file.
 
-- **Canonical live reference (Capacitor):** `rubrion/rubry-monorepo/codemagic.yaml`
+- **Canonical live reference (Capacitor):** `rubrion/gestus/codemagic.yaml`
 - **Flutter apps:** there is no Flutter template here — copy
   `rubrion/avilink-monorepo/codemagic.yaml` instead (same publish pattern, Flutter
   build steps).
@@ -24,6 +24,8 @@ config — when the canonical pipeline changes, re-sync this file.
      `working_directory`.
    - `CHANGE_ME_env_group` — the per-app Codemagic env group.
    - `CHANGE_ME_app_name` — display name in the workflow titles.
+   - `CHANGE_ME_tag_prefix` — the release engine's tag prefix (`gestus-app-v`,
+     `app-v`), the same `tag-prefix` as in the repo's release workflow.
 3. In Codemagic, create the env group with the secure variable
    `GCLOUD_SERVICE_ACCOUNT_CREDENTIALS` (the Play service-account JSON, with access
    to the app in Play Console). The `rubrion-release` keystore is team-level
@@ -32,36 +34,37 @@ config — when the canonical pipeline changes, re-sync this file.
    credentials go into the same env group through
    [`store-secrets/`](../store-secrets/), never by hand.
 
-## Builds start by themselves
+## Releases are tags on `main`
 
-Both workflows trigger on a push to `main` or `production` that touches the
-app folder or `codemagic.yaml` (`triggering` + `when.changeset`). A web deploy
-alone already updates the app, so the stores only get a build when the shell
-changes. Manual builds from the Codemagic UI still work on any branch.
+There is no `production` branch. `main` is production:
 
-## Track follows the branch
+1. A `fix:`/`feat:` commit that touches the app folder lands on `main`.
+2. The release engine (**Mobile release** workflow, `AUTO_RELEASE=true`) bumps
+   `package.json`, commits, and pushes the tag `<tag-prefix><version>`.
+3. Codemagic builds that tag (`triggering: tag_patterns`) and publishes:
 
-| Branch | Android | iOS |
+| Build | Android | iOS |
 |---|---|---|
-| `production` | production track | TestFlight **and** App Store review (`--app-store`, released when Apple approves) |
-| anything else | internal track | TestFlight (internal testers at once, external after beta review) |
+| release tag | production track | TestFlight **and** App Store review (released when Apple approves) |
+| manual build, any branch (Codemagic UI) | internal track | TestFlight (internal at once, external after beta review) |
 
-Release a version: bump it (Conventional Commits, see below), then
-`git push origin main:production`. Every App Store version needs a version
-name higher than the last one released. Notes for both stores come from
-`store/whatsnew/<locale>.txt`. The iOS step leaves "What's New" out of the
-app's first version, because Apple refuses it there.
+A web deploy alone already updates the app, so the stores only see a release
+when the shell changes. Notes for both stores come from
+`store/whatsnew/<locale>.txt`; the iOS step leaves "What's New" out of the app's
+first version, because Apple refuses it there.
+
+**Turning it on in a repo that has no tag yet:** push the baseline tag
+(`git tag <prefix><current version> && git push origin <tag>`) *before* the
+first commit that adds the `triggering` block. Otherwise the engine's first run
+creates that tag itself and Codemagic releases the current version to
+production.
 
 The **first** App Store version still needs its listing filled once in App
-Store Connect: description, keywords, support URL, screenshots (6.9" iPhone,
-plus 13" iPad unless `TARGETED_DEVICE_FAMILY` is iPhone only), App Privacy,
-age rating, price, and App Review Information. Later versions reuse it.
-
-
-`production` branch → **production** track; every other branch → **internal**.
-(The publish is scripted with `fastlane supply` because Codemagic validates the
-declarative `publishing.*.track` before scripts run, so it can't read a runtime
-var.)
+Store Connect (skill `app-store-connect-listing`): description, keywords,
+support URL, screenshots (6.9" iPhone, plus 13" iPad unless
+`TARGETED_DEVICE_FAMILY` is iPhone only), App Privacy, age rating, price, App
+Review Information. Later versions reuse it. Same for Play
+(`play-console-listing`).
 
 ## Versioning is separate (already standardized)
 

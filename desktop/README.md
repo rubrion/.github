@@ -90,11 +90,15 @@ menu, offline page and installer language if the app targets another one.
 
 1. Partner Center: create the developer account (free for individuals), then
    **reserve the app name**.
-2. Product → *Product identity*: copy `Package/Identity/Name`,
-   `Package/Identity/Publisher` (`CN=...`) and `Package/Properties/PublisherDisplayName`
-   into the repo **variables** `MSIX_IDENTITY_NAME`, `MSIX_PUBLISHER`,
-   `MSIX_PUBLISHER_DISPLAY_NAME`. Without them the MSIX builds with placeholders
-   and the job warns.
+2. Product → *Product identity*: `Package/Properties/DisplayName` (the reserved
+   name), `Package/Identity/Name`, `Package/Identity/Publisher` (`CN=...`) and
+   `Package/Properties/PublisherDisplayName` go to the repo **variables**
+   `MSIX_DISPLAY_NAME`, `MSIX_IDENTITY_NAME`, `MSIX_PUBLISHER`,
+   `MSIX_PUBLISHER_DISPLAY_NAME`, through [`store-secrets/`](../store-secrets/).
+   The Store refuses a package whose display name isn't a reserved name; the
+   plain brand name is often taken, so reserve the store title (e.g. the Play
+   listing title). Without them the MSIX builds with placeholders and the job
+   warns. Skill `microsoft-store-listing` writes every Partner Center answer.
 3. Run the workflow, download the `*-windows-loja` artifact, upload the
    **unsigned** `.msix` in the submission. The version is `1.0.<run number>.0`, so
    every run is higher than the last (the Store requires it; last number must be 0).

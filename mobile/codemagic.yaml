@@ -2,10 +2,11 @@
 #
 # Copy this file to a new Capacitor app repo as `codemagic.yaml` (repo root) and
 # replace every CHANGE_ME_*. It builds the signed Android AAB + iOS IPA and
-# publishes them: Android to Google Play (track follows the branch), iOS to
-# TestFlight.
+# publishes them. A release tag (CHANGE_ME_tag_prefix<version>, pushed by the
+# release engine) goes to Play production and App Store review; a manual build
+# of any branch goes to Play internal testing and TestFlight.
 #
-# Canonical live reference: rubrion/rubry-monorepo/codemagic.yaml. Codemagic has
+# Canonical live reference: rubrion/gestus/codemagic.yaml. Codemagic has
 # no cross-repo include, so this is a COPY — when the live pipeline changes, sync
 # this file. For a FLUTTER app, copy rubrion/avilink-monorepo/codemagic.yaml.
 #
@@ -23,8 +24,9 @@
 #       APP_STORE_CONNECT_ISSUER_ID, APP_STORE_CONNECT_KEY_IDENTIFIER,
 #       APP_STORE_CONNECT_PRIVATE_KEY, CERTIFICATE_PRIVATE_KEY   (iOS; set by
 #                                           store-secrets/, see ios-appstore)
-#   - Play track follows the branch in the publish step: `production` branch ->
-#     production track, every other branch -> internal.
+#   - Releases are tags: a build of a release tag publishes to Play's
+#     production track and App Store review; a manual build of any branch goes
+#     to Play internal / TestFlight. No production branch.
 #
 # Before the FIRST production release (Play Console, one-time per app):
 #   - App access: if the app is behind login, give reviewers a demo account + a
@@ -43,21 +45,17 @@ workflows:
     max_build_duration: 45
     instance_type: mac_mini_m2
 
-    # Store builds start by themselves when the shell changes (a web deploy
-    # alone already updates the app): main -> internal / TestFlight,
-    # production -> store review.
+    # Releases start by themselves: the release engine (GitHub Actions,
+    # Conventional Commits) bumps package.json on main and pushes a
+    # CHANGE_ME_tag_prefix<version> tag; Codemagic builds that tag and publishes to the
+    # stores' production. Manual builds from the Codemagic UI (any branch)
+    # go to internal testing / TestFlight only.
     triggering:
       events:
-        - push
-      branch_patterns:
-        - pattern: main
-        - pattern: production
+        - tag
+      tag_patterns:
+        - pattern: 'CHANGE_ME_tag_prefix*'
       cancel_previous_builds: true
-    when:
-      changeset:
-        includes:
-          - 'CHANGE_ME_app_dir/'
-          - 'codemagic.yaml'
 
     environment:
       node: 22
@@ -110,11 +108,11 @@ workflows:
 
       - name: Publish AAB to Google Play
         script: |
-          # Track follows the branch (Codemagic validates declarative
+          # Track follows the build (Codemagic validates declarative
           # publishing.*.track before scripts run, so it can't read a runtime
-          # var): production branch -> production track, else -> internal.
-          if [ "$CM_BRANCH" = "production" ]; then TRACK=production; else TRACK=internal; fi
-          echo "Publishing $PACKAGE_NAME to track: $TRACK"
+          # var): release tag -> production track, manual build -> internal.
+          if [ -n "$CM_TAG" ]; then TRACK=production; else TRACK=internal; fi
+          echo "Publishing $PACKAGE_NAME to track: $TRACK (tag: ${CM_TAG:-none})"
           printf '%s' "$GCLOUD_SERVICE_ACCOUNT_CREDENTIALS" > play-key.json
           fastlane supply \
             --package_name "$PACKAGE_NAME" \
@@ -133,7 +131,7 @@ workflows:
 
     publishing:
       # Google Play upload is scripted above (fastlane supply) so the track can
-      # follow the branch. If this app has never had a production release, Google
+      # follow the build. If this app has never had a production release, Google
       # may require the first one as a draft ("Only releases with status draft may
       # be created on draft app") — create it manually in the Console once, then
       # the scripted `completed` releases work.
@@ -160,21 +158,17 @@ workflows:
     max_build_duration: 60
     instance_type: mac_mini_m2
 
-    # Store builds start by themselves when the shell changes (a web deploy
-    # alone already updates the app): main -> internal / TestFlight,
-    # production -> store review.
+    # Releases start by themselves: the release engine (GitHub Actions,
+    # Conventional Commits) bumps package.json on main and pushes a
+    # CHANGE_ME_tag_prefix<version> tag; Codemagic builds that tag and publishes to the
+    # stores' production. Manual builds from the Codemagic UI (any branch)
+    # go to internal testing / TestFlight only.
     triggering:
       events:
-        - push
-      branch_patterns:
-        - pattern: main
-        - pattern: production
+        - tag
+      tag_patterns:
+        - pattern: 'CHANGE_ME_tag_prefix*'
       cancel_previous_builds: true
-    when:
-      changeset:
-        includes:
-          - 'CHANGE_ME_app_dir/'
-          - 'codemagic.yaml'
 
     environment:
       node: 22
@@ -246,12 +240,12 @@ workflows:
             --scheme "$XCODE_SCHEME" \
             --archive-xcargs "CURRENT_PROJECT_VERSION=$BUILD MARKETING_VERSION=$VERSION_NAME"
 
-      - name: Publish (TestFlight; production branch -> App Store review)
+      - name: Publish (TestFlight; release tag -> App Store review)
         script: |
-          # Every branch: TestFlight (internal testers at once, external ones
-          # after Apple's beta review). The production branch also submits the
-          # version to App Store review, released as soon as Apple approves it.
-          # Scripted, not `publishing:`, so the target can follow the branch
+          # Always TestFlight (internal testers at once, external ones after
+          # Apple's beta review). A release tag build also submits the version
+          # to App Store review, released as soon as Apple approves it.
+          # Scripted, not `publishing:`, so the target can follow the tag
           # (same as Android's track).
           node -e '
             const fs = require("fs");
@@ -264,7 +258,7 @@ workflows:
           HAS_NOTES=$(node -p 'require("./store-notes.json").length')
           ARGS=(--path build/ios/ipa/*.ipa --testflight)
           [ "$HAS_NOTES" -gt 0 ] && ARGS+=(--beta-build-localizations @file:store-notes.json)
-          if [ "$CM_BRANCH" = "production" ]; then
+          if [ -n "$CM_TAG" ]; then
             ARGS+=(--app-store --platform IOS --version-string "$VERSION_NAME" --release-type AFTER_APPROVAL --cancel-previous-submissions)
             APP_ID=$(app-store-connect apps list --bundle-id-identifier "$BUNDLE_ID" --json \
               | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const a=JSON.parse(s).filter(x=>x.attributes.bundleId===process.argv[1]);console.log(a[0]?.id??"")})' "$BUNDLE_ID")

@@ -6,6 +6,8 @@ Shared skills for Rubrion app work. Install them by symlinking into
 ```bash
 R=~/rubrion/dot-github/skills   # this folder, wherever the repo is cloned
 ln -sfn $R/play-console-listing                          ~/.claude/skills/play-console-listing
+ln -sfn $R/microsoft-store-listing                       ~/.claude/skills/microsoft-store-listing
+ln -sfn $R/app-store-connect-listing                     ~/.claude/skills/app-store-connect-listing
 ln -sfn $R/onboarding-promo-video                        ~/.claude/skills/onboarding-promo-video
 ln -sfn $R/onboarding-promo-video/skills/onboarding-video ~/.claude/skills/onboarding-video
 ln -sfn $R/onboarding-promo-video/skills/promo-video      ~/.claude/skills/promo-video
@@ -17,6 +19,8 @@ so that third link is required.
 | Skill | Use it for |
 |---|---|
 | `play-console-listing` | Every Google Play Console answer (data safety, app access, content rating, listing text, release), derived from the app's code. Pairs with [`../mobile/`](../mobile/). |
+| `microsoft-store-listing` | Every Microsoft Partner Center answer (name reservation, product identity → `MSIX_*` variables, age rating, packages, listing text, notes for certification, runFullTrust), derived from the app's code, plus desktop screenshots. Pairs with [`../desktop/`](../desktop/). |
+| `app-store-connect-listing` | The iOS counterpart: every App Store Connect answer (New App, App Information, age rating, App Privacy, pricing, version page, App Review Information, TestFlight Test Information, review risks for a web shell) and a screenshot-size check, derived from the app's code. Pairs with [`../mobile/`](../mobile/). |
 | `onboarding-video` | Narrated walkthrough or how-to of a web / mobile-web app, recorded from the real app with Playwright (ElevenLabs narration, music, subtitles, desktop and mobile). |
 | `promo-video` | 30–45 s ad or reel of an app, cut from takes of the real app. |
 

@@ -17,8 +17,8 @@ Order follows App Store Connect for a new iOS app. pt-BR labels in parentheses (
 | Name (Nome) | 30 chars, unique across the App Store | `Gestus — a IA do arquiteto` (26) |
 | Primary Language (Idioma principal) | locale list; the fallback listing for countries without a localization | Portuguese (Brazil) |
 | Bundle ID (ID do pacote) | dropdown of ids registered in the account; **can't change** | `br.app.gestus` |
-| SKU | internal, unique in the account, never shown; letters, numbers, `-`, `_`, `.` | `gestus-ios` |
-| User Access (Acesso de usuário) | Limited Access / Full Access (who in the team sees the app) | Full Access |
+| SKU | internal code, never shown in the store, unique in the Apple account, **can't be changed later**; letters, numbers, `-`, `_`, `.`. Convention: `<app>-ios` | `gestus-ios` |
+| User Access (Acesso de usuário) | Full Access (Acesso total: every App Store Connect user of the team sees the app) / Limited Access (only users picked per app; for hiding it from agencies or clients sharing the account). Default Full Access | Full Access |
 
 If the name is taken (even by an unpublished app), App Store Connect refuses it; the display name on the home screen (`CFBundleDisplayName`) can stay short (`Gestus`).
 

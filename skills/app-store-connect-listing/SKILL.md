@@ -60,6 +60,7 @@ Same folder and style as `play-console.md`. **At the top, an "Unable to Add for 
 7. **Pipeline**: what each push does and what the person runs to submit
 8. **Review risks**: 4.2, 3.1.1 / 3.1.3(b), 5.1.1(v), 4.8, export compliance; what the app does about each and what the review notes say
 9. **Graphics check**: sizes present, sizes missing, how to generate them
+10. **Creative assets (iOS 27+)**: product page header and search results art (optional, not a review blocker, shown on iOS 27+ only). Always make them, with the screenshots: see `reference/fields.md` §9b for sizes and safe areas
 
 ### "Unable to Add for Review": blocker → fix
 

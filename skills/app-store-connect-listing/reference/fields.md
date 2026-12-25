@@ -214,6 +214,18 @@ Smaller devices reuse the largest set. 1 to 10 per size per language, PNG or JPE
 
 Playwright: `scripts/ios-shots.mjs <config.json>` does `browser.newContext({ viewport, deviceScaleFactor, isMobile: true, hasTouch: true, userAgent: <iOS Safari UA> + ' ' + <appendUserAgent marker>, locale })`, runs the login steps (password from env), shoots each page and checks size and alpha; flatten if needed (`magick in.png -background white -alpha remove -alpha off out.png`). Gestus marker: `GestusApp`; files: `store/ios/iphone-69-1-inicio.png` … `iphone-69-5-agenda.png`, `ipad-13-1-inicio.png` …; its config is inline in `gestus-app/store/app-store-connect.md` §9.
 
+## 9b. Creative assets (iOS 27+, since Oct 2026)
+
+App Store Connect asks for two optional images per app (Apple Help → "Creative assets specifications"); they show only on iOS/iPadOS 27+ and don't block review. People see the slots and expect them filled: make them with the screenshots.
+
+| Asset | Size | Format | Art safe area (always visible) |
+|---|---|---|---|
+| Product page header | 3840×1646 (21:9) | PNG (Apple lists PNG only) | 1646×661 at (1097, 493) |
+| Search results | 3:2, 1920×1280 to 3840×2560 | PNG/JPEG | 2168×1030 at (836, 765) on 3840×2560 |
+| Universal (one for both, optional) | 5244×2950 (16:9) | PNG | 1402×962 at (1921, 660) |
+
+No alpha/transparency. Optional videos: same ratios, 5–30 s, 30/60 fps, .mov/.m4v/.mp4. Keep logo, name and tagline inside the safe area; decoration (app screenshots in simple phone frames, no Apple device art) may be cropped outside it. No prices, URLs, other platforms, Apple awards; 4+ content. Build them as HTML (brand colors, logo, font, real screenshots as data URIs) rendered by Playwright at the exact viewport with `deviceScaleFactor: 1`, then check `file` says RGB and look at a preview with the safe area outlined. Example: `avilink-monorepo/docs/app-store/creative/creative.mjs`. Spec numbers were read from Apple's page via summary in Dec 2026: confirm against the live page if an upload is refused.
+
 ## After launch, every update
 
 - The review account must keep working (Apple reuses App Review Information).

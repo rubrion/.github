@@ -1,0 +1,22 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "APP_SLUG": {
+      "type": "streamable-http",
+      "url": "https://MCP_HOST/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "authorizationUrl": "https://MCP_HOST/oauth/authorize",
+            "tokenUrl": "https://MCP_HOST/oauth/token",
+            "registrationUrl": "https://MCP_HOST/oauth/register",
+            "resource": "https://MCP_HOST/mcp",
+            "defaultScopes": ["SCOPE"],
+            "client": { "mode": "dcr" }
+          }
+        }
+      }
+    }
+  }
+}

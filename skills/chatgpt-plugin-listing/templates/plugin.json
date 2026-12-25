@@ -1,0 +1,92 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "APP_SLUG",
+  "version": "1.0.0",
+  "description": "One paragraph: what the product does and what the AI does with it.",
+  "author": {
+    "name": "Rubrion",
+    "url": "https://rubrion.ai"
+  },
+  "homepage": "https://APP_SITE/en",
+  "license": "Proprietary",
+  "keywords": [
+    "…"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "APP_NAME",
+        "shortDescription": "≤30 chars",
+        "longDescription": "What it is.\n\nWhat ChatGPT can do once you connect:\n• …\n\nHow sign-in works; what it can't do; how to disconnect.",
+        "developerName": "Rubrion",
+        "category": "PICK FROM reference/chatgpt.md",
+        "capabilities": [],
+        "websiteURL": "https://APP_SITE/en",
+        "supportURL": "https://APP_SITE/en/CONNECT_GUIDE",
+        "privacyPolicyURL": "https://APP_SITE/en/privacy",
+        "termsOfServiceURL": "https://APP_SITE/en/terms",
+        "defaultPrompt": [
+          "≤128 chars",
+          "…",
+          "…"
+        ],
+        "brandColor": "#RRGGBB",
+        "brandColorDark": "#RRGGBB",
+        "composerIcon": "./assets/icon.png",
+        "composerIconDark": "./assets/icon-dark.png",
+        "logo": "./assets/logo.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "…",
+              "prompt": "…",
+              "tools_triggered": "tool_a, tool_b",
+              "expected_behavior": "…"
+            },
+            {
+              "description": "…",
+              "prompt": "…",
+              "tools_triggered": "tool_a, tool_b",
+              "expected_behavior": "…"
+            },
+            {
+              "description": "…",
+              "prompt": "…",
+              "tools_triggered": "tool_a, tool_b",
+              "expected_behavior": "…"
+            },
+            {
+              "description": "…",
+              "prompt": "…",
+              "tools_triggered": "tool_a, tool_b",
+              "expected_behavior": "…"
+            },
+            {
+              "description": "…",
+              "prompt": "…",
+              "tools_triggered": "tool_a, tool_b",
+              "expected_behavior": "…"
+            }
+          ],
+          "negative": [
+            {
+              "description": "General question unrelated to the user's account",
+              "prompt": "What is the capital of Australia?"
+            },
+            {
+              "description": "Something the server must not do",
+              "prompt": "…"
+            },
+            {
+              "description": "Request the AI answers without the account",
+              "prompt": "…"
+            }
+          ]
+        },
+        "demo_recording_url": "TODO: link to the demo video (see docs/store/README.md)"
+      }
+    }
+  }
+}

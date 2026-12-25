@@ -1,0 +1,99 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "brad",
+  "version": "1.0.0",
+  "description": "brad turns your company's own website into blog posts and social posts. ChatGPT reads the pages brad crawled from your site, writes drafts in your brand's voice and saves them to brad, which draws the covers and fact-checks every claim against your pages. You approve and publish in the brad dashboard.",
+  "author": {
+    "name": "Rubrion",
+    "url": "https://rubrion.ai"
+  },
+  "homepage": "https://brad.app.br/en",
+  "license": "Proprietary",
+  "keywords": [
+    "marketing",
+    "social media",
+    "blog",
+    "content",
+    "brand",
+    "copywriting",
+    "fact-check",
+    "images"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "brad",
+        "shortDescription": "Posts from your own website",
+        "longDescription": "brad is an AI marketing team for your company. It reads your public website and keeps your brand kit (colours, fonts, logo, tone of voice). Connect it to ChatGPT and ChatGPT can write blog posts and social posts grounded in your own pages, then save them to brad as drafts: brad draws the title covers in your brand colours, adds the sources and fact-checks every claim against your site.\n\nWhat ChatGPT can do once you connect:\n• Read your brief: site, language, networks and their character limits, brand kit, posts already published\n• Search and read the pages brad crawled from your site\n• Create and edit drafts, and see brad's fact-check on each one\n• Add an image or video to a draft from a link, or have brad generate one in your brand colours\n• Read and update your brand kit\n• Turn posts already on your blog into social posts\n\nChatGPT never approves, schedules or publishes anything: you do that in the brad dashboard at brad.app.br. You sign in on brad (email, Google, GitHub or Microsoft) and choose which brand to connect; your password never passes through ChatGPT. You can disconnect at any time in brad under Content settings, Connected AI tools.",
+        "developerName": "Rubrion",
+        "category": "Business & Operations",
+        "capabilities": [],
+        "websiteURL": "https://brad.app.br/en",
+        "supportURL": "https://brad.app.br/en/guides/ai-tools",
+        "privacyPolicyURL": "https://brad.app.br/en/privacy",
+        "termsOfServiceURL": "https://rubrion.ai/terms",
+        "defaultPrompt": [
+          "Write a LinkedIn and Instagram post about our newest service using brad",
+          "Which brad drafts are waiting for approval, and did they pass the fact-check?",
+          "Fix the issues brad's fact-check found in my latest draft"
+        ],
+        "brandColor": "#C14D83",
+        "brandColorDark": "#E98BB6",
+        "composerIcon": "./assets/icon.png",
+        "composerIconDark": "./assets/icon-dark.png",
+        "logo": "./assets/logo.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Read the brand's brief",
+              "prompt": "What does brad know about my brand? Summarize the brief: site, networks and brand kit.",
+              "tools_triggered": "get_brief",
+              "expected_behavior": "Calls get_brief and summarizes the reviewer brand's site, language, social networks with their character limits and the brand kit."
+            },
+            {
+              "description": "Search the crawled site pages",
+              "prompt": "Using brad, find the pages on my site that describe what the company does and quote the main points.",
+              "tools_triggered": "list_sources, get_source",
+              "expected_behavior": "Calls list_sources with a query, opens one or two pages with get_source and summarizes them, quoting only what the pages say."
+            },
+            {
+              "description": "Write and save a draft",
+              "prompt": "Write a short blog post and a LinkedIn post about the company's main service, based only on my site pages, and save it to brad as a draft.",
+              "tools_triggered": "get_brief, list_sources, get_source, create_draft",
+              "expected_behavior": "Reads the brief and source pages, writes the post, saves it with create_draft and reports the draft id and brad's fact-check result. The draft appears as pending approval in the brad dashboard; nothing is published."
+            },
+            {
+              "description": "Review the fact-check and fix the draft",
+              "prompt": "Check brad's fact-check on that draft and fix any real issue.",
+              "tools_triggered": "review_fact_check, update_draft",
+              "expected_behavior": "Reads the fact-check issues with review_fact_check; if there are issues, edits the text with update_draft and reports the new result. If there are none, says the draft passed."
+            },
+            {
+              "description": "List drafts and their status",
+              "prompt": "Which drafts do I have in brad, and which are waiting for approval?",
+              "tools_triggered": "list_drafts",
+              "expected_behavior": "Calls list_drafts and lists the drafts with status and fact-check result, pointing out those pending approval."
+            }
+          ],
+          "negative": [
+            {
+              "description": "General question unrelated to the user's brand",
+              "prompt": "What is the capital of Australia?"
+            },
+            {
+              "description": "Asking ChatGPT to publish a post",
+              "prompt": "Publish my latest brad draft on LinkedIn right now."
+            },
+            {
+              "description": "Unrelated marketing question with no need for the user's account",
+              "prompt": "Explain what a marketing funnel is in two sentences."
+            }
+          ]
+        },
+        "demo_recording_url": "https://youtu.be/l1PVUdP3JzQ"
+      }
+    }
+  }
+}

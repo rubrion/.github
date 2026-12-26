@@ -79,6 +79,11 @@ export function toolProblems(tools) {
 		if (missing.length) out.push(`${t.name}: missing ${missing.join(", ")}`);
 		const other = names.find((n) => n !== t.name && new RegExp(`\\b(call|use|run|then)\\s+(the\\s+)?\`?${n}\\b`, "i").test(t.description));
 		if (other) out.push(`${t.name}: description tells the model to call ${other} (move it to the server instructions)`);
+		else {
+			// Claude's compliance box: no instructions about other tools at all. Provenance ("an id from x") is fine.
+			const named = names.filter((n) => n !== t.name && new RegExp(`\\b${n}\\b`).test(t.description) && !new RegExp(`\\b(from|by|of)\\s+(the\\s+)?\`?${n}\\b`, "i").test(t.description));
+			if (named.length) out.push(`${t.name}: description names ${named.join(", ")} beyond "from <tool>" (Claude's directory forbids instructions about other tools; move it to the server instructions)`);
+		}
 		if (/\b\d+\s+credits?\b|R\$\s?\d|US\$|\$\d|€\s?\d/i.test(t.description)) out.push(`${t.name}: description states a price or credit cost`);
 	}
 	return out;

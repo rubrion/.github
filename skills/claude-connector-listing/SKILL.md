@@ -5,7 +5,7 @@ description: Get an app's remote MCP server into Anthropic's Claude connectors d
 
 # MCP server → Claude connectors directory
 
-> **Not tried yet.** No Rubrion app has been submitted to this directory so far (brad, Estuda PÔ and CurriClean have kits in `docs/store/claude.md`, never sent). The portal fields in `reference/fields.md` were read from the portal and Anthropic's docs, not from a finished review. Treat each step as unverified: when the portal differs, follow the portal, then fix `reference/fields.md` and this skill so the next app benefits. Record the outcome of the first submission in "Lessons" in `reference/fields.md`.
+> **One submission so far.** CurriClean was submitted on 2026-12-26 (review pending); brad and Estuda PÔ have kits, not sent. `reference/fields.md` is the form as it was filled then. When the portal differs, follow the portal, then fix `reference/fields.md` and this skill; record review outcomes under "Lessons".
 
 Your job: make the server pass review, hand over every field ready to paste (derived from the code, never invented), and after each change say whether the portal needs editing.
 
@@ -32,11 +32,15 @@ The same bar as ChatGPT (if `chatgpt-plugin-listing` already ran, re-run the che
 
 ## 3. Write the kit
 
-- `docs/store/claude.md` from `templates/claude.example.md` (brad's): every field in portal order (`reference/fields.md`), with the limits in the labels: Server name (≤100), One-liner (≤200), Description (≤2000, in a fenced block), categories, URLs, support, icon, slug (permanent), use cases with **`Read tools:` and `Write tools:` lists naming every tool** (the check reads them), company, authentication, data handling, test steps, compliance answers (only tick what is true: a tool that generates images makes "no AI media generation" false).
-- `docs/store/icon-512.png`: `templates/store-icons.mjs` (shared with the ChatGPT kit; copy to `scripts/` if missing).
+`docs/store/claude.md` from `templates/claude.example.md` (CurriClean's, as submitted), in the portal's order (`reference/fields.md`): Source → Listing → Test & launch → Data handling → Compliance, then a **Tools** section with `Read tools:` / `Write tools:` naming every tool (not a portal field: the check reads it, and it decides the Read/write radio).
+
+- **Every value the person types goes in its own fenced block**, labelled with the portal's field name: they copy one block per field. No tables of values.
+- Three use cases with example prompts a fresh account can run; Prerequisites; Additional notes (audience, credits, surprising hints, limits, "reviewer account on request").
+- Only tick what is true. A tool that generates images makes box 4 false; any description that mentions another tool beyond provenance makes box 5 false: fix the server first.
+- Icon: the directory uses the server URL's favicon; a custom icon is a URL and optional. Keep `docs/store/icon-512.png` (from `templates/store-icons.mjs`) for the ChatGPT kit and in case a custom icon is wanted.
 - `scripts/claude-check.mjs` + `scripts/mcp-tools.mjs` (from `scripts/` here).
 
-English, plain claims, product name without "MCP"/"Plugin"/"Server". Keep the description in step with the ChatGPT long description. Run `node scripts/claude-check.mjs` until it shows no ✗.
+English, plain claims, product name without "MCP"/"Plugin"/"Server". Keep the description in step with the ChatGPT long description. Run `node scripts/claude-check.mjs` until it shows no ✗ and no ! about descriptions.
 
 ## 4. Test as a custom connector (before submitting)
 
@@ -44,7 +48,14 @@ claude.ai → Settings → Connectors → Add custom connector → the server UR
 
 ## 5. Guide the submission
 
-claude.ai/directory/manage → Submit new → MCP connector. One section at a time from `docs/store/claude.md`; react to what the portal shows. Expected: tools sync from the server (check the count matches), automated checks, then a community listing; the Verified badge is Anthropic's later decision and may come with an email asking for the reviewer account.
+claude.ai/directory/manage → Submit new → MCP connector. One step at a time; the person sends a screenshot of each, you answer with the values for that step only, each in its own copyable block, plus the radio/checkbox choices in a short list:
+1. **Source**: pick the custom connector added in section 4; **Everyone uses the same URL** (change it if Per-customer is pre-selected); Always required; + Add OAuth sign-in; auto-connect blank.
+2. **Content**: usually nothing.
+3. **Listing**: Name, Slug, One-liner, Description, Categories, Author, (icon: leave the favicon), Documentation, Support, Privacy.
+4. **Test & launch**: three use cases + prompts, Prerequisites, Read/write, Self-tested only if section 4 was done.
+5. **Data handling**: API ownership, health data, sponsored content.
+6. **Compliance**: company, a person as primary contact, the 7 acknowledgements (re-run the check first: box 5), Additional notes.
+7. **Review and submit**.
 
 Anything the portal asks that `reference/fields.md` doesn't list: answer from the code, then add it to `reference/fields.md`.
 
@@ -54,7 +65,7 @@ After submitting: `node scripts/claude-check.mjs --released`, commit `docs/store
 
 - `curl` 200 on privacy, terms, guide; OAuth metadata valid; `/mcp` without a token → 401.
 - Every tool ran from the custom connector as the reviewer.
-- `node scripts/claude-check.mjs`: no ✗; icon is 512×512.
+- `node scripts/claude-check.mjs`: no ✗, no ! about descriptions.
 
 ## 7. Release: after an MCP or listing change
 

@@ -17,10 +17,13 @@ const names = new Set(tools.map((t) => t.name));
 if (!tools.length) errors.push("no registerTool(...) found in the repo");
 warnings.push(...toolProblems(tools));
 
-const field = (label) => md.match(new RegExp(`\\*\\*${label}\\*\\*[^\\n]*\\n?\\s*\`([^\`]+)\``))?.[1] ?? md.match(new RegExp(`\\*\\*${label}\\*\\*[^:]*:\\s*\`([^\`]+)\``))?.[1];
-const name = field("Server name");
+const field = (label) =>
+	md.match(new RegExp(`\\*\\*${label}\\*\\*[^\\n]*\\n+[ \\t]*\`\`\`[a-z]*\\n([\\s\\S]*?)\\n[ \\t]*\`\`\``))?.[1]?.trim() ??
+	md.match(new RegExp(`\\*\\*${label}\\*\\*[^\\n]*\\n?\\s*\`([^\`]+)\``))?.[1] ??
+	md.match(new RegExp(`\\*\\*${label}\\*\\*[^:]*:\\s*\`([^\`]+)\``))?.[1];
+const name = field("Server name") ?? field("Name");
 const oneLiner = field("One-liner");
-const description = md.match(/\*\*Description\*\*[\s\S]*?```\n([\s\S]*?)```/)?.[1]?.trim();
+const description = field("Description");
 const check = (label, v, max) => {
 	if (!v) errors.push(`${label} not found in ${KIT}`);
 	else if (v.length > max) errors.push(`${label} is ${v.length} chars (max ${max})`);

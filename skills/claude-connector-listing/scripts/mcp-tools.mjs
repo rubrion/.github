@@ -1,7 +1,7 @@
 // Reads the MCP server's tools from the repo's own source (every
 // `registerTool("name", { ... })` in a git-tracked .ts/.js file), so the store
 // checks compare the kit with what the server really exposes. Shared by
-// chatgpt-check.mjs and claude-check.mjs; copy it next to them.
+// chatgpt-check.mjs, claude-check.mjs and gemini-check.mjs; copy it next to them.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -10,7 +10,7 @@ export function readTools(root = ".") {
 	const files = execFileSync("git", ["ls-files", "*.ts", "*.js", "*.mjs"], { cwd: root, encoding: "utf8" })
 		.split("\n")
 		// Not these checks themselves: their comments show the registerTool pattern.
-		.filter((f) => f && !f.includes("node_modules") && !f.startsWith("docs/") && !/(^|\/)(mcp-tools|chatgpt-check|claude-check)\.mjs$/.test(f));
+		.filter((f) => f && !f.includes("node_modules") && !f.startsWith("docs/") && !/(^|\/)(mcp-tools|chatgpt-check|claude-check|gemini-check)\.mjs$/.test(f));
 	const tools = [];
 	for (const file of files) {
 		const src = readFileSync(`${root}/${file}`, "utf8");

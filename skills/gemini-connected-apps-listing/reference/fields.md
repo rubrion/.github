@@ -4,7 +4,7 @@ Sources: developers.google.com/connected-apps (overview, mcp, mcp/server-optimiz
 
 ## Interest form (Play Console → "Registrar interesse em criar e gerenciar apps conectados")
 
-Waitlist for production publishing during the preview; "you can build and test a connected app locally using Developer Mode without this form". Google contacts only selected partners. Fields (as seen 2026-12-26, in Portuguese):
+**One per developer account, not per app**: after sending it, Play Console shows "Esta conta se inscreveu no pré-lançamento particular de apps conectados. Vamos avisar se sua conta for selecionada." Selection admits the account; each app is then created separately in the Connected Console (its own category). Fill it once, from the account that will own all the apps, and name the main app with the others in the journeys text. Waitlist for production publishing during the preview; "you can build and test a connected app locally using Developer Mode without this form". Google contacts only selected partners. Fields (as seen 2026-12-26, in Portuguese):
 - Organisation / connected app name *
 - User base, DAU: <1M / 1–5M / 5–10M / >10M
 - Countries of operation / audience: US, Americas – other (Canada, LATAM), APAC, Europe, Middle East, Africa, Other
@@ -90,4 +90,5 @@ Rubrion apps: CurriClean → Productivity (application tracking ≈ "track tasks
 
 ## Lessons
 
+- 2026-12-26: the interest form registers the Play Console account (Rubrion's), not an app: brad and Estuda PÔ need no form of their own.
 - CurriClean, 2026-12-26: interest form filled (answers in its `docs/store/gemini.md`); policy gone through for the alignment box: open points were the category (no jobs category) and the job postings coming from other platforms. Next: Developer Mode from Brazil — record whether it works.

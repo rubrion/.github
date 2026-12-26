@@ -39,7 +39,7 @@ The same bar as ChatGPT (if `chatgpt-plugin-listing` already ran, re-run the che
 - **Every value the person types goes in its own fenced block**, labelled with the portal's field name: they copy one block per field. No tables of values.
 - Three use cases with example prompts a fresh account can run; Prerequisites; Additional notes (audience, credits, surprising hints, limits, "reviewer account on request").
 - Only tick what is true. A tool that generates images makes box 4 false; any description that mentions another tool beyond provenance makes box 5 false: fix the server first.
-- Icon: the directory uses the server URL's favicon; a custom icon is a URL and optional. Keep `docs/store/icon-512.png` (from `templates/store-icons.mjs`) for the ChatGPT kit and in case a custom icon is wanted.
+- Icon: the directory uses the server URL's favicon, which often looks like a box in a box. Make a full-bleed 512×512 tile (brand colour edge to edge, mark ~70%), serve it from the app's site and give its URL as the custom icon. Show the person a preview on dark and light first. Keep `docs/store/icon-512.png` (from `templates/store-icons.mjs`) for the ChatGPT kit and in case a custom icon is wanted.
 - `scripts/claude-check.mjs` + `scripts/mcp-tools.mjs` (from `scripts/` here).
 
 English, plain claims, product name without "MCP"/"Plugin"/"Server". Keep the description in step with the ChatGPT long description. Run `node scripts/claude-check.mjs` until it shows no ✗ and no ! about descriptions.

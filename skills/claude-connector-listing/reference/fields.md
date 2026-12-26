@@ -24,7 +24,7 @@ Passed through without questions for CurriClean (a plain MCP connector).
 - **Description**: ≤2000. What it is, a bullet list of what Claude can do, sign-in ("your password never passes through Claude"), what it can't do, how to disconnect. No prices.
 - **Categories**: up to 5, from a dropdown.
 - **Author name / Author URL (optional)**: "by …" on the listing; blank = company name and website from Compliance.
-- **Icon (optional)**: the directory shows the favicon of the server's URL; Anthropic recommends leaving it. "Add custom icon URL" replaces it in the directory only (a URL, not an upload).
+- **Icon (optional)**: the directory shows the favicon of the server's URL (or its site's); Anthropic recommends leaving it, but a small favicon on its own background lands as a box inside the tile (CurriClean, 2026-12-26). "Add custom icon URL" (a public URL, then **Check icon**) replaces it in the directory only: use a **full-bleed** 512×512 PNG (brand colour edge to edge, mark ~70% of the height) served by the app's site, e.g. `https://<site>/brand/<app>-tile-512.png`.
 - **Links**: Documentation (public guide), Support (URL or email), Privacy policy. No terms field.
 
 ## 4. Test & launch

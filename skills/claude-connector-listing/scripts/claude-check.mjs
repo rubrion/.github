@@ -13,7 +13,8 @@ const md = readFileSync(KIT, "utf8");
 const errors = [];
 const warnings = [];
 const tools = readTools();
-const names = new Set(tools.map((t) => t.name));
+const leftOut = new Set((md.match(/Left out on this URL:\s*([^\n]+)/)?.[1] ?? "").split(/[,\s]+/).map((x) => x.replace(/[`.]/g, "")).filter(Boolean));
+const names = new Set(tools.map((t) => t.name).filter((n) => !leftOut.has(n)));
 if (!tools.length) errors.push("no registerTool(...) found in the repo");
 warnings.push(...toolProblems(tools));
 
@@ -31,6 +32,34 @@ const check = (label, v, max) => {
 check("Server name", name, 100);
 check("One-liner", oneLiner, 200);
 check("Description", description, 2000);
+// Anthropic's review: when another AI model writes the answer, the listing and the tool descriptions must say so
+// and name who runs it ("AI assistant" alone is not enough). Follow the MCP server's relative imports (4 levels)
+// looking for model calls.
+{
+	const { dirname, resolve } = await import("node:path");
+	const MODEL_CALL = /@cf\/[a-z0-9-]+\/[a-z0-9.-]+|\bAI\.run\(|from ["']openai["']|@anthropic-ai\/sdk|generativelanguage\.googleapis|@google\/genai/;
+	const seen = new Set();
+	let frontier = [...new Set(tools.map((t) => t.file))];
+	let usesModel = false;
+	for (let depth = 0; depth < 5 && frontier.length && !usesModel; depth++) {
+		const next = [];
+		for (const f of frontier) {
+			if (seen.has(f) || !existsSync(f)) continue;
+			seen.add(f);
+			const text = readFileSync(f, "utf8");
+			if (MODEL_CALL.test(text)) { usesModel = true; break; }
+			for (const m of text.matchAll(/from\s+["'](\.{1,2}\/[^"']+)["']/g)) {
+				const base = resolve(dirname(f), m[1]).replace(process.cwd() + "/", "").replace(/\.(js|mjs)$/, "");
+				for (const c of [base, `${base}.ts`, `${base}.js`, `${base}/index.ts`]) if (existsSync(c) && !c.endsWith("/")) { try { readFileSync(c); next.push(c); break; } catch {} }
+			}
+		}
+		frontier = next;
+	}
+	const said = /\bmodel\b/i.test(description ?? "") && /Workers AI|Cloudflare|OpenAI|Anthropic|Gemini|Gemma|Llama|Mistral|Qwen|DeepSeek|FLUX|GPT/i.test(description ?? "");
+	if (usesModel && !said)
+		errors.push("the MCP server calls an AI model, but the Description doesn't say another model writes the answer and name who runs it (Anthropic rejects this automatically)");
+	if (usesModel) warnings.push("the MCP server calls an AI model: each tool whose answer it writes must say so in its description, naming the model and who runs it");
+}
 if (/\b(MCP|Plugin|Server)\b/.test(name ?? "")) warnings.push(`Server name "${name}" adds MCP/Plugin/Server to the product name`);
 if (/\b\d+\s+credits?\b|\bprice|R\$|US\$|\$\d/i.test(description ?? "")) warnings.push("Description mentions prices or credit costs (dropped from the ChatGPT listing; keep both directories alike)");
 
@@ -59,7 +88,7 @@ if (process.argv.includes("--released")) {
 	process.exit(0);
 }
 
-console.log(`Claude connector kit — ${tools.length} tools: ${[...names].join(", ")}\n`);
+console.log(`Claude connector kit — ${names.size} tools${leftOut.size ? ` (left out on this URL: ${[...leftOut].join(", ")})` : ""}: ${[...names].join(", ")}\n`);
 for (const e of errors) console.log(`  ✗ ${e}`);
 for (const w of warnings) console.log(`  ! ${w}`);
 console.log("");

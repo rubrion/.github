@@ -65,8 +65,14 @@ Summary, then Submit for review.
 
 Automated checks, then review. Verified badge is a separate, later decision (email directory@anthropic.com); they may ask for the reviewer account by email: never in the portal.
 
+## How the review reads the listing
+
+The automatic review treats a connector listing as a small plugin: `plugin.json` holds the Name, One-liner, Author and links (its name is the slug, or the name while there is no slug), `README.md` holds the Description, `.mcp.json` the server URL. So "the listing, README and tool descriptions" in review notes means: the Listing fields, the Description, and the descriptions served by the MCP server.
+
+Policy: Anthropic Software Directory Policy (support.claude.com/en/articles/13145358, 2026-10-27; it replaced the MCP Directory Policy). Section 2 (Compatibility): narrow descriptions of what a tool does and when to invoke it; match real behaviour; no calling or coercing other tools unless the user asked; no instructions pulled from outside; nothing hidden. Section 4 (Unsupported): money moved autonomously without human-in-the-loop; AI image/video/audio generation except design aids; ad or promotion vehicles. Checklist: claude.com/docs/connectors/building/review-criteria.
+
 ## Lessons
 
-- CurriClean, submitted 2026-12-26: the form matched the sections above. Review time and result: not known yet; write them here.
+- CurriClean, submitted 2026-12-26: the form matched the sections above. Same day, automatic **Changes requested** ("It breaks the directory policy or terms"): "Another model writes the answer: not stated" — the listing and analyze_fit/tailor_cv had to name the model (Gemma 4) and who runs it (Cloudflare Workers AI). Fixed in the Description and the tool descriptions, then resubmitted from the listing's Review tab (Open the full editor). The review page lists the fixes as checkboxes ("0 of 2 done"); a second item explained the plugin model above.
 - The compliance box on tool descriptions caught `save_job` saying "analyze_fit and tailor_cv then work on it": fixed and deployed before ticking.
 - Unknown still: whether editing a live listing triggers a new review.

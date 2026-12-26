@@ -40,6 +40,7 @@ Dashboard: https://platform.openai.com/plugins (docs: https://developers.openai.
 - Category outside the fixed list → "Select a valid category"; a valid but generic one → "A more specific supported category fits…" (Estuda PÔ ended on "Education & Research", brad on "Business & Operations", CurriClean on "Productivity").
 - CurriClean took pricing, credit costs and offers out of `longDescription` and its tool descriptions; keep them out.
 - Demo video: all three submitted a narrated walkthrough of the product made with `onboarding-video` on the reviewer account (unlisted YouTube).
+- CurriClean (2026-12-25): after Upload new version, publishing the new version was immediate; no wait for a review showed.
 - No release-notes field on a first submission (CurriClean, 2026-12-25): put what the AI can and can't do in Additional Submission Context.
 - The domain token is plain text at `/.well-known/openai-apps-challenge` on the MCP host; "Challenge Base URL" stays blank.
 

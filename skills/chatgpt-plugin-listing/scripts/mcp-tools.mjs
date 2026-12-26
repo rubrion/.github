@@ -9,7 +9,8 @@ import { readFileSync } from "node:fs";
 export function readTools(root = ".") {
 	const files = execFileSync("git", ["ls-files", "*.ts", "*.js", "*.mjs"], { cwd: root, encoding: "utf8" })
 		.split("\n")
-		.filter((f) => f && !f.includes("node_modules") && !f.startsWith("docs/"));
+		// Not these checks themselves: their comments show the registerTool pattern.
+		.filter((f) => f && !f.includes("node_modules") && !f.startsWith("docs/") && !/(^|\/)(mcp-tools|chatgpt-check|claude-check)\.mjs$/.test(f));
 	const tools = [];
 	for (const file of files) {
 		const src = readFileSync(`${root}/${file}`, "utf8");

@@ -32,4 +32,7 @@ Server URL, Name (server-supplied), Sign-in method OAuth (Detected), OAuth clien
 
 ## Lessons
 
-None yet: no Rubrion app has been submitted. After the first one, write here what the portal asked that this file missed, how long review took, what the automated checks flagged, and whether editing a live listing triggers a new review.
+First real walk-through: CurriClean, 2026-12-25 (in progress; fill in as it goes).
+
+- Portal steps: 1 Source → 2 Content → 3 Listing → 4 Test & launch → 5 Data handling → 6 Compliance → 7 Review and submit. The draft is "kept in this tab until you close it": finish in one sitting.
+- **Source**: the server must already be a custom connector on the submitting account ("Add custom connector", or pick one already added); the URL and tool list are verified from it. URL configuration: pick **Everyone uses the same URL** (Per-customer URL may be pre-selected: it is for partner servers only and adds review time). Authentication requirement **Always required**; Authentication methods **+ Add OAuth sign-in** (not static headers). Auto-connect and "Setup guide for admins" only after Verified (email directory@anthropic.com): leave blank.

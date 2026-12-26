@@ -76,7 +76,7 @@ After they submit (and again after approval → **Publish plugin**, which isn't 
 1. `node scripts/chatgpt-check.mjs` (copy the scripts in first if the repo predates them). It compares the server's tools and the kit with `docs/store/chatgpt-released.json` and prints a verdict:
    - **nothing to upload**: tool code changed but no tool was added or removed, and the kit is as uploaded. OpenAI's daily scan picks the change up; ask the person to look at Findings a day later.
    - **tools added or removed**: they reach ChatGPT with the scan, but the listing no longer describes the server. Describe them in `longDescription`, give a new feature a test case (swap out a weaker one: there are exactly 5), write release notes (one paragraph: what's new, what it can't do).
-   - **NEW ZIP NEEDED**: `plugin.json`, `mcp.json` or icons changed. `scripts/store-zip.sh`, then dashboard → the plugin → **Upload new version**, update Review information (release notes, test cases), resubmit if it asks. One review at a time.
+   - **NEW ZIP NEEDED**: `plugin.json`, `mcp.json` or icons changed. **Bump `"version"` in `plugin.json`** above the approved one (the dashboard keys versions by it: the same number doesn't create a new version; the check refuses it). `scripts/store-zip.sh`, then dashboard → the plugin → **Upload new version**, update Review information (release notes, test cases), resubmit if it asks. One review at a time.
    - **no record yet**: never recorded. If the dashboard already holds this kit, run `--released` once; otherwise treat it as a first listing.
 2. Fix every ✗ and real ! (a description that tells the model to call another tool, a price in a description, a missing hint) in the server, deploy, re-run.
 3. After the person uploads: `--released`, commit.

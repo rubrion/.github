@@ -46,5 +46,5 @@ Dashboard: https://platform.openai.com/plugins (docs: https://developers.openai.
 ## After publishing
 
 - Tool code changes (descriptions, schemas, hints, new tools) reach ChatGPT through OpenAI's daily scans; Findings show any new issue.
-- Anything in the ZIP (texts, test cases, icons, mcp.json) needs **Upload new version** and may go back to review.
+- Anything in the ZIP (texts, test cases, icons, mcp.json) needs **Upload new version** and may go back to review. **Bump `"version"` in `plugin.json` first**: the dashboard keys versions by it (version picker "1.0.0 · Draft" / approved), and a ZIP with the approved number doesn't become a new version (CurriClean, Dec 2026). Top-level `description` in plugin.json is listing text too: keep it in step with `longDescription`.
 - `scripts/chatgpt-check.mjs` tells the two apart from `docs/store/chatgpt-released.json`.

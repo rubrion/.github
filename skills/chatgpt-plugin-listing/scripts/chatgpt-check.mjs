@@ -64,7 +64,7 @@ const kitHash = (() => {
 	if (existsSync(`${KIT}/assets`)) for (const f of readdirSync(`${KIT}/assets`).sort()) h.update(f).update(readFileSync(`${KIT}/assets/${f}`));
 	return h.digest("hex").slice(0, 16);
 })();
-const now = { kit: kitHash, tools: Object.fromEntries(tools.map((t) => [t.name, t.hash])) };
+const now = { version: plugin.version, kit: kitHash, tools: Object.fromEntries(tools.map((t) => [t.name, t.hash])) };
 
 if (process.argv.includes("--released")) {
 	if (errors.length) {
@@ -77,6 +77,14 @@ if (process.argv.includes("--released")) {
 }
 
 const before = existsSync(RECORD) ? JSON.parse(readFileSync(RECORD, "utf8")) : null;
+// The dashboard keys versions by plugin.json "version": a changed kit under the same number doesn't become a new version.
+const newer = (a, b) => {
+	const [x, y] = [a, b].map((v) => String(v ?? "0").split(".").map(Number));
+	for (let i = 0; i < 3; i++) if ((x[i] ?? 0) !== (y[i] ?? 0)) return (x[i] ?? 0) > (y[i] ?? 0);
+	return false;
+};
+if (before && before.kit !== kitHash && !newer(plugin.version, before.version))
+	errors.push(`plugin.json "version" is ${plugin.version}, not above the released ${before.version ?? "(unrecorded)"}: bump it, or the upload won't be a new version`);
 const added = before ? Object.keys(now.tools).filter((n) => !(n in before.tools)) : [];
 const removed = before ? Object.keys(before.tools).filter((n) => !(n in now.tools)) : [];
 const changed = before ? Object.keys(now.tools).filter((n) => n in before.tools && before.tools[n] !== now.tools[n]) : [];
@@ -90,10 +98,11 @@ console.log("");
 if (!before) {
 	console.log("Verdict: no record of a release yet (docs/store/chatgpt-released.json).");
 	console.log("  First submission: follow the skill's dashboard steps, then run with --released.");
-	console.log("  Already submitted before this record existed: run with --released once the dashboard holds this kit.");
+	console.log("  Already submitted before this record existed: make sure plugin.json \"version\" is above the approved one");
+	console.log("  (the dashboard's version picker shows it) before uploading, then run with --released.");
 } else {
 	const kitChanged = before.kit !== kitHash;
-	if (kitChanged) console.log("Verdict: NEW ZIP NEEDED — plugin.json, mcp.json or icons changed since the last upload.");
+	if (kitChanged) console.log(`Verdict: NEW ZIP NEEDED — plugin.json, mcp.json or icons changed since the last upload (${before.version} → ${plugin.version}).`);
 	if (added.length || removed.length) {
 		console.log(`${kitChanged ? "Also" : "Verdict"}: tools ${added.length ? `added (${added.join(", ")})` : ""}${added.length && removed.length ? ", " : ""}${removed.length ? `removed (${removed.join(", ")})` : ""}.`);
 		console.log("  They reach ChatGPT with the next daily scan (check Findings). Describe them in longDescription and a test case,");

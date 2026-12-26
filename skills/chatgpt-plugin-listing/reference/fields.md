@@ -26,7 +26,7 @@ Dashboard: https://platform.openai.com/plugins (docs: https://developers.openai.
 1. **Upload new or existing plugin** → Developer identity → Upload plugin (ZIP). Fix validation errors, re-upload.
 2. **Metadata & Skills**: wait for checks; **Issues** → **Copy issues**; **Upload new version** with a fixed ZIP.
 3. **MCPs** → **Connect** → **Connect MCP server**: confirm URL and Authentication. **Domain verification**: "Challenge Base URL" left blank; the token goes to `https://<mcp host>/.well-known/openai-apps-challenge` (plain text) → **Verify Domain**. Then **Connect** (OAuth with the reviewer account; keeps it for future scans) → tool scan → **Findings** (**Copy findings**) → fix → **Rescan**. "Reconnect your account…" just means nothing is connected yet.
-4. **Add review information** (wizard): Countries and translations → **Reviewer credentials** (Username and password; Login URL, Tenant blank, Username, Password, Sign-in steps) → Test cases → Negative test cases → Supporting content (video URL and **Release notes**, required: one paragraph, "Initial release." + what the AI can do with the server and what it can't). **Save details**.
+4. **Add review information** (wizard): Countries and translations → **Reviewer credentials** (Username and password; Login URL, Tenant blank, Username, Password, Sign-in steps) → Test cases → Negative test cases → Supporting content (demo video URL). **Save details**. No release-notes field (CurriClean's first submission, 2026-12-25); an older form had one.
 5. **Submit for review**: six attestations (terms and guidelines, laws, no money/crypto transfers, rights to content, suitable for under 18, doesn't target under 13) + optional **Additional Submission Context** (justify surprising hints). Blocked while findings are unresolved. One review at a time; Case ID by email.
 6. Approved → **Publish plugin** (not automatic). Later: server/tool changes go live after daily scans; metadata/icon changes need a new ZIP.
 
@@ -40,7 +40,7 @@ Dashboard: https://platform.openai.com/plugins (docs: https://developers.openai.
 - Category outside the fixed list → "Select a valid category"; a valid but generic one → "A more specific supported category fits…" (Estuda PÔ ended on "Education & Research", brad on "Business & Operations", CurriClean on "Productivity").
 - CurriClean took pricing, credit costs and offers out of `longDescription` and its tool descriptions; keep them out.
 - Demo video: all three submitted a narrated walkthrough of the product made with `onboarding-video` on the reviewer account (unlisted YouTube).
-- Release notes are required even for the first submission ("Initial release." + what it can and can't do).
+- No release-notes field on a first submission (CurriClean, 2026-12-25): put what the AI can and can't do in Additional Submission Context.
 - The domain token is plain text at `/.well-known/openai-apps-challenge` on the MCP host; "Challenge Base URL" stays blank.
 
 ## After publishing

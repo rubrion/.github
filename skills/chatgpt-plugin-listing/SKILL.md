@@ -1,6 +1,6 @@
 ---
 name: chatgpt-plugin-listing
-description: Get an app's remote MCP server into the ChatGPT plugin directory and keep the listing in step with the server. First listing - audits and fixes the server for OpenAI's review (tool hints, descriptions, OAuth, domain-check route, privacy policy), creates the reviewer account and demo data, writes the kit `docs/store/chatgpt/` (plugin.json, mcp.json, icons, ZIP script) and guides the person through platform.openai.com/plugins. Release - after any MCP change, runs `scripts/chatgpt-check.mjs` to say whether a new ZIP is needed or the daily scan covers it, fixes the kit and writes the release notes. Use when asked to "list it in ChatGPT", "submit the ChatGPT plugin", "OpenAI app/plugin review", "do I need to redeploy to ChatGPT", "update the ChatGPT listing", or after changing MCP tools of an app that is (or will be) in the directory. Claude's directory is the `claude-connector-listing` skill.
+description: Get an app's remote MCP server into the ChatGPT plugin directory and keep the listing in step with the server. First listing - audits and fixes the server for OpenAI's review (tool hints, descriptions, OAuth, domain-check route, privacy policy), creates the reviewer account and demo data, writes the kit `docs/store/chatgpt/` (plugin.json, mcp.json, icons, ZIP script) and guides the person through platform.openai.com/plugins. Release - after any MCP change, runs `scripts/chatgpt-check.mjs` to say whether a new ZIP is needed or the daily scan covers it, fixes the kit and the submission context. Use when asked to "list it in ChatGPT", "submit the ChatGPT plugin", "OpenAI app/plugin review", "do I need to redeploy to ChatGPT", "update the ChatGPT listing", or after changing MCP tools of an app that is (or will be) in the directory. Claude's directory is the `claude-connector-listing` skill.
 ---
 
 # MCP server → ChatGPT plugin directory
@@ -44,7 +44,7 @@ Fix in the repo, deploy, verify live:
 - `docs/store/chatgpt/plugin.json` (skeleton `templates/plugin.json`, worked example (brad) `templates/plugin.example.json`), `mcp.json` (`templates/mcp.json`, values from the OAuth metadata), `assets/` (logo, icon, icon-dark: copy `templates/store-icons.mjs` to `scripts/`, set its four constants, run it, look at the PNGs).
 - 5 positive test cases the reviewer account can really run, 3 negative ones; `tools_triggered` a **string**. `demo_recording_url` `TODO` until section 4.
 - `scripts/store-zip.sh` (from `templates/`, rename the ZIP), `scripts/chatgpt-check.mjs` + `scripts/mcp-tools.mjs` (from `scripts/` here). Ignore `docs/store/*.zip` in git.
-- `docs/store/README.md` (from `templates/README.example.md`): ChatGPT release notes, Additional Submission Context, reviewer sign-in steps, cautions. If `claude-connector-listing` already wrote part of it, add the ChatGPT parts beside them.
+- `docs/store/README.md` (from `templates/README.example.md`): Additional Submission Context (what the AI can and can't do, hint justifications, limits the reviewer may meet), reviewer sign-in steps, cautions. If `claude-connector-listing` already wrote part of it, add the ChatGPT parts beside them.
 
 English, plain claims the server delivers, no superlatives, no "MCP"/"Plugin"/"Server" in the product name. Run `node scripts/chatgpt-check.mjs` until it shows no ✗.
 
@@ -59,7 +59,7 @@ One screen at a time, with the labels in `reference/fields.md`; react to what th
 - Validation errors → fix `plugin.json`, `scripts/store-zip.sh`, re-upload.
 - Domain token → `OPENAI_APPS_CHALLENGE`, deploy, `curl` it (200, exact token), then Verify Domain.
 - Scan findings → fix the server, deploy, Rescan.
-- Review information: countries, reviewer credentials + sign-in steps, test cases, video + release notes.
+- Review information: countries, reviewer credentials + sign-in steps, test cases, demo video. There is no release-notes field (checked 2026-12-25 on a first submission): what's new goes in Additional Submission Context.
 - Additional Submission Context: justify every hint that looks surprising and anything about credits.
 
 After they submit (and again after approval → **Publish plugin**, which isn't automatic): `node scripts/chatgpt-check.mjs --released`, commit `docs/store/chatgpt-released.json`, note the status and Case ID in `docs/store/README.md`.
@@ -75,8 +75,8 @@ After they submit (and again after approval → **Publish plugin**, which isn't 
 
 1. `node scripts/chatgpt-check.mjs` (copy the scripts in first if the repo predates them). It compares the server's tools and the kit with `docs/store/chatgpt-released.json` and prints a verdict:
    - **nothing to upload**: tool code changed but no tool was added or removed, and the kit is as uploaded. OpenAI's daily scan picks the change up; ask the person to look at Findings a day later.
-   - **tools added or removed**: they reach ChatGPT with the scan, but the listing no longer describes the server. Describe them in `longDescription`, give a new feature a test case (swap out a weaker one: there are exactly 5), write release notes (one paragraph: what's new, what it can't do).
-   - **NEW ZIP NEEDED**: `plugin.json`, `mcp.json` or icons changed. **Bump `"version"` in `plugin.json`** above the approved one (the dashboard keys versions by it: the same number doesn't create a new version; the check refuses it). `scripts/store-zip.sh`, then dashboard → the plugin → **Upload new version**, update Review information (release notes, test cases), resubmit if it asks. One review at a time.
+   - **tools added or removed**: they reach ChatGPT with the scan, but the listing no longer describes the server. Describe them in `longDescription`, give a new feature a test case (swap out a weaker one: there are exactly 5), and say what's new in Additional Submission Context.
+   - **NEW ZIP NEEDED**: `plugin.json`, `mcp.json` or icons changed. **Bump `"version"` in `plugin.json`** above the approved one (the dashboard keys versions by it: the same number doesn't create a new version; the check refuses it). `scripts/store-zip.sh`, then dashboard → the plugin → **Upload new version**, update Review information (test cases, Additional Submission Context), resubmit if it asks. One review at a time.
    - **no record yet**: never recorded. If the dashboard already holds this kit, run `--released` once; otherwise treat it as a first listing.
 2. Fix every ✗ and real ! (a description that tells the model to call another tool, a price in a description, a missing hint) in the server, deploy, re-run.
 3. After the person uploads: `--released`, commit.

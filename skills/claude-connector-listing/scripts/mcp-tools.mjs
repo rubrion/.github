@@ -29,6 +29,8 @@ export function readTools(root = ".") {
 				file,
 				title: /\btitle:\s*["'`]/.test(block),
 				hints: ["readOnlyHint", "destructiveHint", "openWorldHint"].filter((h) => annotationsText(block, src).includes(h)),
+				// Hint values (true/false; undefined when not set), for checks that care which way they point.
+				values: Object.fromEntries(["readOnlyHint", "destructiveHint", "openWorldHint"].map((h) => [h, { true: true, false: false }[annotationsText(block, src).match(new RegExp(`${h}:\\s*(true|false)`))?.[1]]])),
 				description,
 				hash: createHash("sha256").update(block.replace(/\s+/g, " ")).digest("hex").slice(0, 16),
 			});

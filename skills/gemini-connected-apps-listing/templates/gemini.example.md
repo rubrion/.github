@@ -38,7 +38,15 @@ https://api.curriclean.com/mcp
 - UI approach: **MCP only (text)**.
 - When ready: **Ready now**.
 - Active MCP on other LLM platforms: **Yes**.
-- Security and privacy: **Write scope requests** (one `applications` scope covers reading and writing), **OAuth 2.1**, **Published privacy policy**, **Alignment with the Connected App Platform policy** (after reading it). Not "read-only scope requests" (no separate read-only scope), not "external calls/scripts" (only CurriClean's own services).
+- Security and privacy: **Write scope requests** (one `applications` scope covers reading and writing), **OAuth 2.1**, **Published privacy policy**, **Alignment with the Connected App Platform policy** (checked below). Not "read-only scope requests" (no separate read-only scope), not "external calls/scripts" (only CurriClean's own services).
+
+### Policy check (developers.google.com/connected-apps/connected-apps-policy, 2026-12-26)
+
+- Quality, security (HTTPS, D1/KV encrypted at rest, Worker secrets), no ads, no dynamic or dispatcher tools, no agent-to-agent (analyze_fit/tailor_cv are single model calls), no references to other tools in descriptions, tool results state facts only, minimum inputs (CV text, filters), no conversation history requested, privacy policy + delete-account page explain managing and deleting data, nothing sold: OK.
+- tailor_cv rewrites "without inventing experience" (no faked credentials).
+- Human in the loop: in the console tick **User confirmation required** on save_job and create_application too (their destructiveHint is false; the four destructive tools are pre-selected).
+- Open point 1, category: there is no jobs/career category; Productivity's journeys cover tracking applications, not job search or CV fit ("vertical alignment"). The journeys text above says what the app does; Google decides.
+- Open point 2, job postings: find_jobs returns postings that Rubrion Harvest collects from public company career pages and job boards. The policy forbids wrappers of third-party APIs and using a service against its terms. CurriClean is not a pass-through (its own index, ranking against the CV, tracker and analysis), but some boards' terms limit reuse of their listings: the owner's call before ticking.
 
 ## 2. Connected Console: create app
 
@@ -112,7 +120,7 @@ https://api.curriclean.com/mcp
 
 ## 5. Tools and availability
 
-- Sync tools. Per tool: Enable all 12; **User confirmation required** on save_job, create_application, update_application, delete_application, analyze_fit, tailor_cv (pre-selected where `destructiveHint` is true); Additional context: none (find_jobs takes the country as an input).
+- Sync tools. Per tool: Enable all 12; **User confirmation required** on save_job, create_application, update_application, delete_application, analyze_fit, tailor_cv (pre-selected only on the last four, where `destructiveHint` is true: tick save_job and create_application by hand); Additional context: none (find_jobs takes the country as an input).
 - Availability: countries Brazil, United States, Portugal (plus the rest of Europe if offered); languages English, Portuguese; products Gemini (and Search, if admitted for it).
 
 ## Tools (not a console field)

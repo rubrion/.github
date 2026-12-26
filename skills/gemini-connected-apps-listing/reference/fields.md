@@ -57,6 +57,37 @@ Google fetcher IPs, if the server filters by IP (refresh from Google's published
 
 gemini.google.com only to add (then web and mobile); 18+, US, personal Google Account, Keep Activity on, English only. URL alone if the server has DCR. Writes need manual confirmation.
 
+## Policy (developers.google.com/connected-apps/connected-apps-policy, read 2026-12-26)
+
+The interest form's last box, "Alinhamento com a política da Connected App Platform", is a self-assessment against this page: go through it before ticking. Breaking it means rejection, suspension or removal of the app, up to termination of the developer account. The page changes ("occasionally updated"): re-read it before each new version.
+
+| Section | Rule | How to check |
+|---|---|---|
+| Quality | Works as described; no crashes, hangs, timeouts, failing sign-in; no near-duplicate apps | Developer Mode run of every tool |
+| Integration integrity | Every operation statically declared: no `list_tools`/`get_schema`-style discovery, no generic dispatchers (`execute_command`, `invoke_dynamic_tool`) | `gemini-check.mjs` (✗) |
+| | Tools that change persistent state, modify or delete data, change access or move money: `destructiveHint: true` **or** "User confirmation required" in the console | `gemini-check.mjs` (!) lists write tools without `destructiveHint`: tick confirmation for them |
+| | **Vertical alignment**: only operations supported for the category registered in | Pick the category whose journeys (below) cover the tools; explain the rest in the interest form |
+| | No agent-to-agent: the app must not proxy or talk to other autonomous AI agents | An LLM call inside a tool is fine; an autonomous agent behind the tool is not |
+| Advertising | No third-party ads or promotions; own brand is fine | Results carry no sponsored items |
+| Deceptive behavior | Honest description, title, icon; no unlisted features or unexpected side effects; no tool for faking records, IDs, credentials or financial documents; no broad descriptions to get picked over other apps | Read the kit against the tools |
+| | **No references to other tools or rules for when to use them**; **no system instructions in tool responses** (instructions only at ingestion: server instructions and descriptions); no hidden or obfuscated text | `mcp-tools.mjs` flags other tools named beyond provenance; read the error/result strings in the server for "ask the user…", "call…" |
+| Impersonation | No hidden ownership or country of origin; **no wrappers or pass-throughs of third-party APIs you don't own or have rights to** (third-party services for supporting functions such as email or sign-in are fine) | If tool data comes from other platforms (scraped or via their APIs), check their terms allow it |
+| Security and abuse | HTTPS, encryption at rest, keys in a KMS-grade store; no use of any service or API against its terms | Cloudflare D1/KV encrypt at rest; secrets as Worker secrets |
+| Privacy | Minimum data in tool inputs; never ask for prompts, full conversation or history; privacy policy that matches reality; **help docs on how users manage and delete their data**; no sale of user data; local law (LGPD/GDPR) | Privacy page + delete-account page |
+| Content | User-generated content needs moderation, ToS and report/block; no CSAE, sexual content, hate, extremism, violence, IP infringement; age-gating for age-restricted goods; no weapons | Plus Play Restricted Content, Search Content and Service-Specific policies (linked from the page) |
+
+The page has no rules on jobs/hiring, education, health, payments or credits, AI-generated content labels, or automated decisions about people.
+
+## Categories and their journeys (vertical-journeys page)
+
+- **Productivity** (task/project managers, notes and knowledge bases, cloud storage, meeting notes): create and track tasks and projects; search and summarise notes and docs, create drafts; manage files; turn meetings into action items.
+- **Content creation** (design, presentation, video, website): create a design from a description (posters, social posts, presentations…); edit with natural language; make a short video; draft a website structure.
+- **Business & CRM** (CRM, marketing automation, e-signature, operations, social media content management): find contacts and leads; work the pipeline; log activity; draft proposals for e-signature; campaign performance; operational tasks; **draft social posts and see performance** ("save text-only drafts to your composer").
+- Music/podcasts, Grocery (Universal Commerce Protocol required), Real estate, Local services & reservations, Events & ticketing, Small business finance.
+- No jobs/career, education or recruiting category (2026-12-26).
+
+Rubrion apps: CurriClean → Productivity (application tracking ≈ "track tasks"; job search and CV fit are outside the listed journeys: say so in the interest form). Estuda PÔ → Productivity (study guides as notes and docs). brad → Business & CRM (social drafts and performance; the blog side ≈ Content creation).
+
 ## Lessons
 
-- CurriClean, 2026-12-26: interest form filled (answers in its `docs/store/gemini.md`). Next: Developer Mode from Brazil — record whether it works.
+- CurriClean, 2026-12-26: interest form filled (answers in its `docs/store/gemini.md`); policy gone through for the alignment box: open points were the category (no jobs category) and the job postings coming from other platforms. Next: Developer Mode from Brazil — record whether it works.

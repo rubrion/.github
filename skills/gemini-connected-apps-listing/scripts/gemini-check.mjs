@@ -80,6 +80,13 @@ for (const t of tools) {
 	if (!t.hints.includes("destructiveHint")) warnings.push(`${t.name}: no destructiveHint, which Google reads as true (a confirmation on every call)`);
 	if (/\b(MUST|CRITICAL|IMPORTANT|NEVER|ALWAYS)\b/.test(t.description)) warnings.push(`${t.name}: imperative capitals in the description (Google's security guidelines flag "you MUST", "CRITICAL")`);
 }
+// Connected Apps policy, "Integration integrity".
+for (const t of tools) {
+	if (/^(list_tools|get_schema|get_tools|describe_tools|execute_command|invoke|invoke_dynamic_tool|call_tool|run_tool|dispatch)/.test(t.name))
+		errors.push(`${t.name}: looks like dynamic tool discovery or a generic dispatcher (policy: every operation statically declared)`);
+	if (t.values.readOnlyHint === false && t.values.destructiveHint === false)
+		warnings.push(`${t.name} changes data with destructiveHint false: tick "User confirmation required" for it in the console (policy: human in the loop for state changes; only destructive tools are pre-selected)`);
+}
 const sources = [...new Set(tools.map((t) => t.file))];
 for (const f of sources) if (/structuredContent/.test(readFileSync(f, "utf8"))) warnings.push(`${f} returns structuredContent, which Gemini doesn't read yet: put the data in a text content item too`);
 
